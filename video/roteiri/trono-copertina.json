@@ -1,0 +1,624 @@
+{
+ "nome": "trono",
+ "durata": 27.66,
+ "pres": "leonardomattei1717",
+ "primo": "camillo_scardo_",
+ "secondo": "jordany.sputt",
+ "pts_pres": 277,
+ "pts_primo": 1365,
+ "pts_secondo": 1002,
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "DOMENICA",
+      0.08,
+      true
+     ],
+     [
+      "ALLE",
+      0.45
+     ]
+    ]
+   ],
+   "ini": 0.08,
+   "fim": 0.65
+  },
+  {
+   "linee": [
+    [
+     [
+      "21",
+      0.68,
+      true
+     ],
+     [
+      "L'ITALIA",
+      1.14
+     ]
+    ]
+   ],
+   "ini": 0.68,
+   "fim": 1.56
+  },
+  {
+   "linee": [
+    [
+     [
+      "PUÒ",
+      1.59
+     ],
+     [
+      "CAMBIARE",
+      1.79
+     ]
+    ]
+   ],
+   "ini": 1.59,
+   "fim": 2.19
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      2.22
+     ],
+     [
+      "PRESIDENTE",
+      2.33,
+      true
+     ]
+    ]
+   ],
+   "ini": 2.22,
+   "fim": 3.21
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      3.24
+     ],
+     [
+      "PRESIDENTE",
+      3.3,
+      true
+     ]
+    ]
+   ],
+   "ini": 3.24,
+   "fim": 3.95
+  },
+  {
+   "linee": [
+    [
+     [
+      "LEONARDO",
+      3.98,
+      true
+     ]
+    ],
+    [
+     [
+      "MATTEI",
+      4.58,
+      true
+     ]
+    ]
+   ],
+   "ini": 3.98,
+   "fim": 5.01
+  },
+  {
+   "linee": [
+    [
+     [
+      "1717",
+      5.04
+     ],
+     [
+      "DA",
+      6.32
+     ]
+    ],
+    [
+     [
+      "VELLETRI",
+      6.52,
+      true
+     ]
+    ]
+   ],
+   "ini": 5.04,
+   "fim": 7.24
+  },
+  {
+   "linee": [
+    [
+     [
+      "QUESTA",
+      7.27
+     ]
+    ],
+    [
+     [
+      "SETTIMANA",
+      7.42
+     ]
+    ]
+   ],
+   "ini": 7.27,
+   "fim": 7.95
+  },
+  {
+   "linee": [
+    [
+     [
+      "HA",
+      7.98
+     ],
+     [
+      "FATTO",
+      8.12
+     ],
+     [
+      "277",
+      8.5,
+      true
+     ]
+    ],
+    [
+     [
+      "PUNTI",
+      9.46,
+      true
+     ]
+    ]
+   ],
+   "ini": 7.98,
+   "fim": 10.57
+  },
+  {
+   "linee": [
+    [
+     [
+      "MA",
+      10.6
+     ],
+     [
+      "DA",
+      10.64
+     ],
+     [
+      "BOLOGNA",
+      10.71,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.6,
+   "fim": 11.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "ARRIVA",
+      11.12
+     ],
+     [
+      "",
+      11.76
+     ]
+    ],
+    [
+     [
+      "CAMILLO",
+      11.81,
+      true
+     ]
+    ]
+   ],
+   "ini": 11.12,
+   "fim": 12.28
+  },
+  {
+   "linee": [
+    [
+     [
+      "SCARDO",
+      12.31,
+      true
+     ]
+    ]
+   ],
+   "ini": 12.31,
+   "fim": 13.01
+  },
+  {
+   "linee": [
+    [
+     [
+      "1.365",
+      13.04,
+      true
+     ]
+    ]
+   ],
+   "ini": 13.04,
+   "fim": 14.66
+  },
+  {
+   "linee": [
+    [
+     [
+      "5",
+      14.69,
+      true
+     ],
+     [
+      "VOLTE",
+      14.99
+     ],
+     [
+      "DI",
+      15.45
+     ],
+     [
+      "PIÙ",
+      15.94
+     ]
+    ]
+   ],
+   "ini": 14.69,
+   "fim": 16.05
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      16.08
+     ],
+     [
+      "DA",
+      16.12
+     ],
+     [
+      "LUCCA",
+      16.2,
+      true
+     ]
+    ]
+   ],
+   "ini": 16.08,
+   "fim": 16.37
+  },
+  {
+   "linee": [
+    [
+     [
+      "",
+      16.4
+     ],
+     [
+      "",
+      16.47
+     ],
+     [
+      "JORDANY",
+      16.64,
+      true
+     ]
+    ]
+   ],
+   "ini": 16.4,
+   "fim": 18.02
+  },
+  {
+   "linee": [
+    [
+     [
+      "È",
+      18.05
+     ],
+     [
+      "GIÀ",
+      18.1
+     ],
+     [
+      "A",
+      18.4
+     ],
+     [
+      "1.002",
+      18.52,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.05,
+   "fim": 19.99
+  },
+  {
+   "linee": [
+    [
+     [
+      "CHI",
+      20.02
+     ],
+     [
+      "SI",
+      20.05
+     ],
+     [
+      "SIEDERÀ",
+      20.18
+     ]
+    ]
+   ],
+   "ini": 20.02,
+   "fim": 20.61
+  },
+  {
+   "linee": [
+    [
+     [
+      "SOTTO",
+      20.64
+     ],
+     [
+      "LA",
+      20.98
+     ]
+    ],
+    [
+     [
+      "CUPOLA",
+      21.11,
+      true
+     ]
+    ]
+   ],
+   "ini": 20.64,
+   "fim": 21.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "D'ORO",
+      21.5,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.5,
+   "fim": 22
+  },
+  {
+   "linee": [
+    [
+     [
+      "OGNI",
+      22.03
+     ],
+     [
+      "COMMENTO",
+      22.27,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.03,
+   "fim": 22.69
+  },
+  {
+   "linee": [
+    [
+     [
+      "CON",
+      22.72
+     ],
+     [
+      "LA",
+      22.93
+     ],
+     [
+      "TUA",
+      23
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      23.23,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.72,
+   "fim": 23.53
+  },
+  {
+   "linee": [
+    [
+     [
+      "DÀ",
+      23.56
+     ],
+     [
+      "PUNTI",
+      23.6,
+      true
+     ],
+     [
+      "ALLA",
+      23.84
+     ]
+    ]
+   ],
+   "ini": 23.56,
+   "fim": 24.04
+  },
+  {
+   "linee": [
+    [
+     [
+      "TUA",
+      24.07
+     ],
+     [
+      "CASA",
+      24.24,
+      true
+     ]
+    ]
+   ],
+   "ini": 24.07,
+   "fim": 24.54
+  },
+  {
+   "linee": [
+    [
+     [
+      "MANDALO",
+      24.57,
+      true
+     ],
+     [
+      "A",
+      24.98
+     ],
+     [
+      "CHI",
+      25.04
+     ]
+    ],
+    [
+     [
+      "VUOLE",
+      25.21
+     ]
+    ]
+   ],
+   "ini": 24.57,
+   "fim": 25.46
+  },
+  {
+   "linee": [
+    [
+     [
+      "DIVENTARE",
+      25.49,
+      true
+     ]
+    ],
+    [
+     [
+      "PRESIDENTE",
+      26,
+      true
+     ]
+    ]
+   ],
+   "ini": 25.49,
+   "fim": 27.36
+  }
+ ],
+ "parlato": [
+  "Domenica alle 21, l'Italia può cambiare il Presidente.",
+  "Il Presidente Leonardo Mattei 1717, da Velletri,",
+  "questa settimana ha fatto 277 punti.",
+  "Ma da Bologna arriva i~ Camillo Scardo:",
+  "1365.",
+  "Cinque volte di più.",
+  "E da Lucca e~ i~ Jordany è già a 1002.",
+  "Chi si siederà sotto la cupola d'oro?",
+  "Ogni commento con la tua città dà punti alla tua casa.",
+  "Mandalo a chi vuole diventare Presidente."
+ ],
+ "eventi": {
+  "p0": 0.03,
+  "p1": 3.19,
+  "p2": 7.22,
+  "p3": 10.55,
+  "p4": 12.99,
+  "p5": 14.64,
+  "p6": 16.03,
+  "p7": 19.97,
+  "p8": 21.98,
+  "p9": 24.52,
+  "domenica": 0.03,
+  "n21": 0.63,
+  "cambiare": 1.74,
+  "pres0": 2.28,
+  "pres1": 3.25,
+  "leonardo": 3.93,
+  "velletri": 6.47,
+  "settimana": 7.37,
+  "n277": 8.45,
+  "punti2": 9.41,
+  "bologna": 10.66,
+  "camillo": 11.76,
+  "n1365": 12.99,
+  "cinque": 14.64,
+  "volte": 14.94,
+  "lucca": 16.15,
+  "jordany": 16.59,
+  "gia": 18.05,
+  "n1002": 18.47,
+  "siedera": 20.13,
+  "cupola": 21.06,
+  "commento": 22.22,
+  "citta8": 23.18,
+  "punti8": 23.55,
+  "casa8": 24.19,
+  "mandalo": 24.52,
+  "diventare": 25.44,
+  "pres9": 25.95
+ },
+ "audio": {
+  "durata": 27.21
+ },
+ "copertina": {
+  "alto": {
+   "top": 150,
+   "linee": [
+    [
+     "DOMENICA ORE 21",
+     null,
+     100
+    ],
+    [
+     "👑 CAMBIA IL",
+     null,
+     110
+    ],
+    [
+     "PRESIDENTE?",
+     true,
+     140
+    ]
+   ]
+  },
+  "basso": {
+   "top": 1400,
+   "linee": [
+    [
+     "1.365 PUNTI",
+     true,
+     120
+    ],
+    [
+     "CONTRO 277 ⚠️",
+     null,
+     96
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,506 @@
+{
+ "nome": "nevicata",
+ "durata": 22.32,
+ "napoli": 835,
+ "roma": 738,
+ "meta": 1000,
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "HA NEVICATO",
+      0.06,
+      true
+     ]
+    ]
+   ],
+   "ini": 0.06,
+   "fim": 0.6
+  },
+  {
+   "linee": [
+    [
+     [
+      "SU",
+      0.63
+     ],
+     [
+      "TUTTA",
+      0.78
+     ]
+    ],
+    [
+     [
+      "L'ITALIA",
+      1.12,
+      true
+     ]
+    ]
+   ],
+   "ini": 0.63,
+   "fim": 1.81
+  },
+  {
+   "linee": [
+    [
+     [
+      "MA",
+      1.84
+     ],
+     [
+      "NAPOLI",
+      1.94,
+      true
+     ],
+     [
+      "E",
+      2.24
+     ]
+    ],
+    [
+     [
+      "ROMA",
+      2.29,
+      true
+     ]
+    ]
+   ],
+   "ini": 1.84,
+   "fim": 2.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      2.5
+     ],
+     [
+      "FREDDO",
+      2.61,
+      true
+     ],
+     [
+      "NON",
+      2.95
+     ]
+    ],
+    [
+     [
+      "LO",
+      3.17
+     ],
+     [
+      "SENTONO",
+      3.31
+     ]
+    ]
+   ],
+   "ini": 2.5,
+   "fim": 4.02
+  },
+  {
+   "linee": [
+    [
+     [
+      "NAPOLI",
+      4.05,
+      true
+     ]
+    ]
+   ],
+   "ini": 4.05,
+   "fim": 4.73
+  },
+  {
+   "linee": [
+    [
+     [
+      "835",
+      4.76,
+      true
+     ],
+     [
+      "CASE",
+      5.78
+     ]
+    ]
+   ],
+   "ini": 4.76,
+   "fim": 6.45
+  },
+  {
+   "linee": [
+    [
+     [
+      "ROMA",
+      6.48,
+      true
+     ]
+    ]
+   ],
+   "ini": 6.48,
+   "fim": 6.93
+  },
+  {
+   "linee": [
+    [
+     [
+      "738",
+      6.96,
+      true
+     ]
+    ]
+   ],
+   "ini": 6.96,
+   "fim": 7.9
+  },
+  {
+   "linee": [
+    [
+     [
+      "LA",
+      7.93
+     ],
+     [
+      "PRIMA",
+      8.1,
+      true
+     ],
+     [
+      "CHE",
+      8.5
+     ]
+    ],
+    [
+     [
+      "ARRIVA",
+      8.74
+     ]
+    ]
+   ],
+   "ini": 7.93,
+   "fim": 9.21
+  },
+  {
+   "linee": [
+    [
+     [
+      "A",
+      9.24
+     ],
+     [
+      "MILLE",
+      9.3,
+      true
+     ]
+    ],
+    [
+     [
+      "COSTRUISCE",
+      9.83
+     ]
+    ]
+   ],
+   "ini": 9.24,
+   "fim": 10.38
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      10.41
+     ],
+     [
+      "PRIMO",
+      10.54,
+      true
+     ]
+    ],
+    [
+     [
+      "STADIO",
+      10.65,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.41,
+   "fim": 10.85
+  },
+  {
+   "linee": [
+    [
+     [
+      "D'ITALIA",
+      10.88
+     ]
+    ]
+   ],
+   "ini": 10.88,
+   "fim": 11.67
+  },
+  {
+   "linee": [
+    [
+     [
+      "A",
+      11.7
+     ],
+     [
+      "NAPOLI",
+      11.79,
+      true
+     ],
+     [
+      "NE",
+      12.33
+     ]
+    ],
+    [
+     [
+      "MANCANO",
+      12.51
+     ]
+    ]
+   ],
+   "ini": 11.7,
+   "fim": 13.48
+  },
+  {
+   "linee": [
+    [
+     [
+      "165",
+      13.51,
+      true
+     ]
+    ]
+   ],
+   "ini": 13.51,
+   "fim": 14.1
+  },
+  {
+   "linee": [
+    [
+     [
+      "A",
+      14.13
+     ],
+     [
+      "ROMA",
+      14.22,
+      true
+     ],
+     [
+      "262",
+      14.58,
+      true
+     ]
+    ]
+   ],
+   "ini": 14.13,
+   "fim": 15.72
+  },
+  {
+   "linee": [
+    [
+     [
+      "COMMENTA",
+      15.75,
+      true
+     ],
+     [
+      "LA",
+      16.41
+     ]
+    ],
+    [
+     [
+      "TUA",
+      16.46
+     ],
+     [
+      "CITTÀ",
+      16.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 15.75,
+   "fim": 16.94
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      16.97
+     ],
+     [
+      "RICEVI",
+      17.04
+     ],
+     [
+      "UNA",
+      17.54
+     ]
+    ],
+    [
+     [
+      "CASA",
+      17.64,
+      true
+     ]
+    ]
+   ],
+   "ini": 16.97,
+   "fim": 18.26
+  },
+  {
+   "linee": [
+    [
+     [
+      "3D",
+      18.29
+     ],
+     [
+      "SOTTO",
+      18.44
+     ],
+     [
+      "LA",
+      18.82
+     ]
+    ],
+    [
+     [
+      "NEVE",
+      18.92,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.29,
+   "fim": 19.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      19.12
+     ],
+     [
+      "MANDA",
+      19.2,
+      true
+     ],
+     [
+      "QUESTO",
+      19.43
+     ]
+    ]
+   ],
+   "ini": 19.12,
+   "fim": 19.72
+  },
+  {
+   "linee": [
+    [
+     [
+      "VIDEO",
+      19.75
+     ],
+     [
+      "A",
+      20.02
+     ],
+     [
+      "UN",
+      20.07
+     ]
+    ],
+    [
+     [
+      "AMICO",
+      20.16,
+      true
+     ]
+    ]
+   ],
+   "ini": 19.75,
+   "fim": 20.6
+  },
+  {
+   "linee": [
+    [
+     [
+      "DELL'ALTRA",
+      20.63,
+      true
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      20.96,
+      true
+     ]
+    ]
+   ],
+   "ini": 20.63,
+   "fim": 22.02
+  }
+ ],
+ "parlato": [
+  "Ha_nevicato su tutta l'Italia.",
+  "Ma Napoli e Roma il freddo non lo sentono.",
+  "Napoli: 835 case.",
+  "Roma: 738.",
+  "La prima che arriva a mille costruisce il primo stadio d'Italia.",
+  "A Napoli ne mancano 165…",
+  "a Roma 262.",
+  "Commenta la tua città e ricevi una casa 3D, sotto la neve.",
+  "E manda questo video a un amico dell'altra città."
+ ],
+ "eventi": {
+  "p0": 0.01,
+  "p1": 1.79,
+  "p2": 4,
+  "p3": 6.43,
+  "p4": 7.88,
+  "p5": 11.65,
+  "p6": 14.08,
+  "p7": 15.7,
+  "p8": 19.07,
+  "nevicato": 0.01,
+  "italia0": 1.07,
+  "napoli1": 1.89,
+  "roma1": 2.24,
+  "freddo": 2.56,
+  "sentono": 3.26,
+  "n835": 4.71,
+  "n738": 6.91,
+  "prima": 8.05,
+  "mille": 9.25,
+  "costruisce": 9.78,
+  "stadio": 10.6,
+  "mancano5": 12.46,
+  "n165": 13.46,
+  "n262": 14.53,
+  "commenta": 15.7,
+  "citta7": 16.57,
+  "ricevi": 16.99,
+  "casa7": 17.59,
+  "neve7": 18.87,
+  "manda": 19.15,
+  "amico": 20.11,
+  "altra": 20.58
+ },
+ "audio": {
+  "durata": 21.87
+ }
+}
