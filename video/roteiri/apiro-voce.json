@@ -1,0 +1,593 @@
+{
+ "nome": "apiro",
+ "durata": 23.95,
+ "abitanti": 2421,
+ "apiro_n": 17,
+ "roma_n": 5,
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "QUESTO",
+      0.11
+     ],
+     [
+      "PAESINO",
+      0.39
+     ]
+    ]
+   ],
+   "ini": 0.11,
+   "fim": 0.81
+  },
+  {
+   "linee": [
+    [
+     [
+      "DELLE",
+      0.84
+     ],
+     [
+      "MARCHE",
+      1.17
+     ]
+    ]
+   ],
+   "ini": 0.84,
+   "fim": 1.53
+  },
+  {
+   "linee": [
+    [
+     [
+      "HA",
+      1.56
+     ],
+     [
+      "2.400",
+      1.69,
+      true
+     ]
+    ],
+    [
+     [
+      "ABITANTI",
+      2.7,
+      true
+     ]
+    ]
+   ],
+   "ini": 1.56,
+   "fim": 3.41
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      3.44
+     ],
+     [
+      "IERI",
+      3.48,
+      true
+     ]
+    ],
+    [
+     [
+      "HA BATTUTO",
+      3.8,
+      true
+     ]
+    ]
+   ],
+   "ini": 3.44,
+   "fim": 4.48
+  },
+  {
+   "linee": [
+    [
+     [
+      "ROMA",
+      4.51,
+      true
+     ]
+    ]
+   ],
+   "ini": 4.51,
+   "fim": 4.96
+  },
+  {
+   "linee": [
+    [
+     [
+      "SI",
+      4.99
+     ],
+     [
+      "CHIAMA",
+      5.06
+     ]
+    ],
+    [
+     [
+      "APIRO",
+      5.34,
+      true
+     ]
+    ]
+   ],
+   "ini": 4.99,
+   "fim": 6.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "IN",
+      6.12
+     ],
+     [
+      "UN",
+      6.26
+     ],
+     [
+      "GIORNO",
+      6.4
+     ]
+    ]
+   ],
+   "ini": 6.12,
+   "fim": 6.79
+  },
+  {
+   "linee": [
+    [
+     [
+      "17",
+      6.82,
+      true
+     ],
+     [
+      "",
+      7.1
+     ],
+     [
+      "",
+      7.16
+     ],
+     [
+      "CASE",
+      7.52,
+      true
+     ]
+    ]
+   ],
+   "ini": 6.82,
+   "fim": 7.77
+  },
+  {
+   "linee": [
+    [
+     [
+      "NUOVE",
+      7.8,
+      true
+     ],
+     [
+      "SULLA",
+      8.15
+     ]
+    ]
+   ],
+   "ini": 7.8,
+   "fim": 8.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "MAPPA",
+      8.5,
+      true
+     ]
+    ]
+   ],
+   "ini": 8.5,
+   "fim": 8.96
+  },
+  {
+   "linee": [
+    [
+     [
+      "ROMA",
+      8.99,
+      true
+     ],
+     [
+      "QUASI",
+      9.56
+     ],
+     [
+      "TRE",
+      9.85,
+      true
+     ]
+    ],
+    [
+     [
+      "MILIONI",
+      10.08,
+      true
+     ]
+    ]
+   ],
+   "ini": 8.99,
+   "fim": 10.58
+  },
+  {
+   "linee": [
+    [
+     [
+      "DI",
+      10.61
+     ],
+     [
+      "ABITANTI",
+      10.74,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.61,
+   "fim": 11.64
+  },
+  {
+   "linee": [
+    [
+     [
+      "SOLO",
+      11.67
+     ],
+     [
+      "5",
+      11.88,
+      true
+     ]
+    ]
+   ],
+   "ini": 11.67,
+   "fim": 12.53
+  },
+  {
+   "linee": [
+    [
+     [
+      "OGNI",
+      12.56
+     ],
+     [
+      "CASA",
+      12.84,
+      true
+     ],
+     [
+      "QUI",
+      13.13
+     ]
+    ],
+    [
+     [
+      "È",
+      13.34
+     ],
+     [
+      "UNA",
+      13.41
+     ],
+     [
+      "PERSONA",
+      13.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 12.56,
+   "fim": 14.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "VERA",
+      14.12,
+      true
+     ],
+     [
+      "NELLA",
+      14.56
+     ],
+     [
+      "SUA",
+      14.9
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      15.11
+     ]
+    ]
+   ],
+   "ini": 14.12,
+   "fim": 15.73
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      15.76
+     ],
+     [
+      "TUO",
+      15.89
+     ],
+     [
+      "PAESE",
+      16.12,
+      true
+     ]
+    ]
+   ],
+   "ini": 15.76,
+   "fim": 16.39
+  },
+  {
+   "linee": [
+    [
+     [
+      "BATTE",
+      16.42,
+      true
+     ],
+     [
+      "APIRO",
+      16.75,
+      true
+     ]
+    ]
+   ],
+   "ini": 16.42,
+   "fim": 16.78
+  },
+  {
+   "linee": [
+    [
+     [
+      "",
+      16.81
+     ]
+    ]
+   ],
+   "ini": 16.81,
+   "fim": 17.17
+  },
+  {
+   "linee": [
+    [
+     [
+      "SCRIVI",
+      17.2,
+      true
+     ],
+     [
+      "IL",
+      17.6
+     ],
+     [
+      "NOME",
+      17.73
+     ]
+    ]
+   ],
+   "ini": 17.2,
+   "fim": 17.99
+  },
+  {
+   "linee": [
+    [
+     [
+      "DEL",
+      18.02
+     ],
+     [
+      "TUO",
+      18.23
+     ],
+     [
+      "PAESE",
+      18.4,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.02,
+   "fim": 18.7
+  },
+  {
+   "linee": [
+    [
+     [
+      "NEI",
+      18.73
+     ],
+     [
+      "COMMENTI",
+      19.2,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.73,
+   "fim": 19.67
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      19.7
+     ],
+     [
+      "LA",
+      19.75
+     ],
+     [
+      "TUA",
+      19.86
+     ],
+     [
+      "CASA",
+      20.05,
+      true
+     ]
+    ]
+   ],
+   "ini": 19.7,
+   "fim": 20.33
+  },
+  {
+   "linee": [
+    [
+     [
+      "APPARE",
+      20.36
+     ],
+     [
+      "SULLA",
+      20.8
+     ]
+    ]
+   ],
+   "ini": 20.36,
+   "fim": 21.01
+  },
+  {
+   "linee": [
+    [
+     [
+      "MAPPA",
+      21.04,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.04,
+   "fim": 21.53
+  },
+  {
+   "linee": [
+    [
+     [
+      "MANDALO",
+      21.56,
+      true
+     ],
+     [
+      "A",
+      21.98
+     ],
+     [
+      "UN",
+      22.04
+     ]
+    ],
+    [
+     [
+      "AMICO",
+      22.16,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.56,
+   "fim": 22.43
+  },
+  {
+   "linee": [
+    [
+     [
+      "DEL",
+      22.46
+     ],
+     [
+      "TUO",
+      22.7
+     ],
+     [
+      "PAESE",
+      22.94,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.46,
+   "fim": 23.65
+  }
+ ],
+ "parlato": [
+  "Questo paesino delle Marche ha 2400 abitanti.",
+  "E ieri ha_battuto Roma.",
+  "Si chiama Apiro:",
+  "in un giorno, 17 a~ b~ case nuove sulla mappa.",
+  "Roma, quasi tre milioni di abitanti?",
+  "Solo 5.",
+  "Ogni casa qui è una persona vera, nella sua città.",
+  "Il tuo paese batte Apiro c~?",
+  "Scrivi il nome del tuo paese nei commenti e la tua casa appare sulla mappa.",
+  "Mandalo a un amico del tuo paese."
+ ],
+ "eventi": {
+  "p0": 0.06,
+  "p1": 3.39,
+  "p2": 4.94,
+  "p3": 6.07,
+  "p4": 8.94,
+  "p5": 11.62,
+  "p6": 12.51,
+  "p7": 15.71,
+  "p8": 17.15,
+  "p9": 21.51,
+  "abitanti0": 2.65,
+  "ieri": 3.43,
+  "battuto": 3.75,
+  "roma1": 4.46,
+  "apiro2": 5.29,
+  "giorno": 6.35,
+  "n17": 6.77,
+  "case3": 7.47,
+  "nuove": 7.75,
+  "roma4": 8.94,
+  "milioni": 10.03,
+  "n5": 11.83,
+  "persona": 13.57,
+  "vera": 14.07,
+  "citta6": 15.06,
+  "batte": 16.37,
+  "apiro7": 16.7,
+  "scrivi": 17.15,
+  "paese8": 18.35,
+  "commenti": 19.15,
+  "casa8": 19.81,
+  "appare": 20,
+  "mappa8": 20.75,
+  "mandalo": 21.51,
+  "amico": 22.11,
+  "paese9": 22.89
+ },
+ "audio": {
+  "durata": 23.5
+ }
+}

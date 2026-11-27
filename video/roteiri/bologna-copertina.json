@@ -1,0 +1,699 @@
+{
+ "nome": "bologna",
+ "durata": 25.76,
+ "citta": "Bologna",
+ "primo": "camillo_scardo_",
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "DOMANI",
+      0.08,
+      true
+     ],
+     [
+      "ALLE",
+      0.36
+     ]
+    ]
+   ],
+   "ini": 0.08,
+   "fim": 0.57
+  },
+  {
+   "linee": [
+    [
+     [
+      "21",
+      0.6,
+      true
+     ],
+     [
+      "BOLOGNA",
+      0.96,
+      true
+     ],
+     [
+      "PUÒ",
+      1.41
+     ]
+    ],
+    [
+     [
+      "PRENDERSI",
+      1.56
+     ]
+    ]
+   ],
+   "ini": 0.6,
+   "fim": 2.07
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      2.1
+     ],
+     [
+      "PRESIDENTE",
+      2.22,
+      true
+     ]
+    ]
+   ],
+   "ini": 2.1,
+   "fim": 2.79
+  },
+  {
+   "linee": [
+    [
+     [
+      "D'ITALIA",
+      2.82,
+      true
+     ]
+    ]
+   ],
+   "ini": 2.82,
+   "fim": 3.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "CAMILLO",
+      3.5,
+      true
+     ],
+     [
+      "HA",
+      3.94
+     ],
+     [
+      "PIÙ",
+      3.97
+     ]
+    ],
+    [
+     [
+      "DI",
+      4.15
+     ],
+     [
+      "5",
+      4.3,
+      true
+     ]
+    ]
+   ],
+   "ini": 3.5,
+   "fim": 4.63
+  },
+  {
+   "linee": [
+    [
+     [
+      "VOLTE",
+      4.66,
+      true
+     ],
+     [
+      "I",
+      5.1
+     ],
+     [
+      "PUNTI",
+      5.14,
+      true
+     ]
+    ]
+   ],
+   "ini": 4.66,
+   "fim": 5.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "DEL",
+      5.5
+     ],
+     [
+      "PRESIDENTE",
+      5.6,
+      true
+     ]
+    ]
+   ],
+   "ini": 5.5,
+   "fim": 6.47
+  },
+  {
+   "linee": [
+    [
+     [
+      "BOLOGNA",
+      6.5,
+      true
+     ],
+     [
+      "È",
+      6.95
+     ],
+     [
+      "LA",
+      7.01
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      7.14
+     ]
+    ]
+   ],
+   "ini": 6.5,
+   "fim": 7.43
+  },
+  {
+   "linee": [
+    [
+     [
+      "PIÙ",
+      7.46
+     ],
+     [
+      "ATTIVA",
+      7.66,
+      true
+     ]
+    ],
+    [
+     [
+      "DELLA",
+      8.06
+     ]
+    ]
+   ],
+   "ini": 7.46,
+   "fim": 8.36
+  },
+  {
+   "linee": [
+    [
+     [
+      "SETTIMANA",
+      8.39,
+      true
+     ]
+    ]
+   ],
+   "ini": 8.39,
+   "fim": 9.2
+  },
+  {
+   "linee": [
+    [
+     [
+      "MA",
+      9.23
+     ],
+     [
+      "GUARDA",
+      9.34
+     ],
+     [
+      "BENE",
+      9.99
+     ]
+    ]
+   ],
+   "ini": 9.23,
+   "fim": 10.17
+  },
+  {
+   "linee": [
+    [
+     [
+      "NEANCHE",
+      10.2,
+      true
+     ],
+     [
+      "UN",
+      10.7
+     ]
+    ],
+    [
+     [
+      "NEGOZIO",
+      10.86,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.2,
+   "fim": 11.5
+  },
+  {
+   "linee": [
+    [
+     [
+      "12",
+      11.53,
+      true
+     ],
+     [
+      "POSTI",
+      11.99,
+      true
+     ],
+     [
+      "TUTTI",
+      12.36
+     ]
+    ]
+   ],
+   "ini": 11.53,
+   "fim": 12.65
+  },
+  {
+   "linee": [
+    [
+     [
+      "",
+      12.68
+     ],
+     [
+      "LIBERI",
+      13.17,
+      true
+     ]
+    ]
+   ],
+   "ini": 12.68,
+   "fim": 13.29
+  },
+  {
+   "linee": [
+    [
+     [
+      "IL",
+      13.32
+     ],
+     [
+      "PRIMO",
+      13.45
+     ],
+     [
+      "BAR",
+      13.79,
+      true
+     ],
+     [
+      "O",
+      14.01
+     ]
+    ],
+    [
+     [
+      "LA",
+      14.05
+     ],
+     [
+      "PRIMA",
+      14.18
+     ]
+    ]
+   ],
+   "ini": 13.32,
+   "fim": 14.49
+  },
+  {
+   "linee": [
+    [
+     [
+      "PIZZERIA",
+      14.52,
+      true
+     ],
+     [
+      "DI",
+      15.04
+     ]
+    ],
+    [
+     [
+      "BOLOGNA",
+      15.17,
+      true
+     ]
+    ]
+   ],
+   "ini": 14.52,
+   "fim": 15.6
+  },
+  {
+   "linee": [
+    [
+     [
+      "SULLA",
+      15.63
+     ],
+     [
+      "MAPPA",
+      15.97
+     ]
+    ]
+   ],
+   "ini": 15.63,
+   "fim": 16.2
+  },
+  {
+   "linee": [
+    [
+     [
+      "LO",
+      16.23
+     ],
+     [
+      "VEDE",
+      16.33
+     ]
+    ],
+    [
+     [
+      "CHIUNQUE",
+      16.81,
+      true
+     ]
+    ]
+   ],
+   "ini": 16.23,
+   "fim": 17.12
+  },
+  {
+   "linee": [
+    [
+     [
+      "PASSI",
+      17.15
+     ],
+     [
+      "DI",
+      17.48
+     ],
+     [
+      "QUI",
+      17.61
+     ]
+    ]
+   ],
+   "ini": 17.15,
+   "fim": 18.1
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      18.13
+     ],
+     [
+      "A",
+      18.19
+     ],
+     [
+      "NATALE",
+      18.25,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.13,
+   "fim": 18.62
+  },
+  {
+   "linee": [
+    [
+     [
+      "SI",
+      18.65
+     ],
+     [
+      "PUÒ",
+      18.78
+     ],
+     [
+      "PURE",
+      19
+     ]
+    ]
+   ],
+   "ini": 18.65,
+   "fim": 19.22
+  },
+  {
+   "linee": [
+    [
+     [
+      "ADDOBBARE",
+      19.25,
+      true
+     ]
+    ]
+   ],
+   "ini": 19.25,
+   "fim": 19.87
+  },
+  {
+   "linee": [
+    [
+     [
+      "HAI",
+      19.9
+     ]
+    ],
+    [
+     [
+      "UN'ATTIVITÀ",
+      20.23,
+      true
+     ]
+    ]
+   ],
+   "ini": 19.9,
+   "fim": 20.73
+  },
+  {
+   "linee": [
+    [
+     [
+      "A",
+      20.76
+     ],
+     [
+      "BOLOGNA",
+      20.86,
+      true
+     ]
+    ]
+   ],
+   "ini": 20.76,
+   "fim": 21.69
+  },
+  {
+   "linee": [
+    [
+     [
+      "TOCCA",
+      21.72
+     ],
+     [
+      "IL",
+      21.96
+     ],
+     [
+      "LINK",
+      22.08,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.72,
+   "fim": 22.41
+  },
+  {
+   "linee": [
+    [
+     [
+      "IN",
+      22.44
+     ],
+     [
+      "BIO",
+      22.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.44,
+   "fim": 22.93
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      22.96
+     ],
+     [
+      "MANDALO",
+      23.15,
+      true
+     ],
+     [
+      "A",
+      23.4
+     ]
+    ],
+    [
+     [
+      "CHI",
+      23.46
+     ],
+     [
+      "HA",
+      23.73
+     ],
+     [
+      "UN",
+      23.78
+     ]
+    ],
+    [
+     [
+      "NEGOZIO",
+      23.94,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.96,
+   "fim": 24.34
+  },
+  {
+   "linee": [
+    [
+     [
+      "A",
+      24.37
+     ],
+     [
+      "BOLOGNA",
+      24.43,
+      true
+     ]
+    ]
+   ],
+   "ini": 24.37,
+   "fim": 25.46
+  }
+ ],
+ "parlato": [
+  "Domani alle 21 Bologna può prendersi il Presidente d'Italia:",
+  "Camillo ha più di cinque volte i punti del Presidente.",
+  "Bologna è la città più attiva della settimana.",
+  "Ma guarda bene: neanche un negozio.",
+  "12 posti, tutti e~ liberi.",
+  "Il primo bar o la prima pizzeria di Bologna sulla mappa lo vede chiunque passi di qui,",
+  "e a Natale si può pure addobbare.",
+  "Hai un'attività a Bologna?",
+  "Tocca il link in bio.",
+  "E mandalo a chi ha un negozio a Bologna."
+ ],
+ "eventi": {
+  "p0": 0.03,
+  "p1": 3.45,
+  "p2": 6.45,
+  "p3": 9.18,
+  "p4": 11.48,
+  "p5": 13.27,
+  "p6": 18.08,
+  "p7": 19.85,
+  "p8": 21.67,
+  "p9": 22.91,
+  "domani": 0.03,
+  "n21": 0.55,
+  "bologna0": 0.91,
+  "pres0": 2.17,
+  "camillo": 3.45,
+  "cinque": 4.25,
+  "volte": 4.61,
+  "punti1": 5.09,
+  "pres1": 5.55,
+  "bologna2": 6.45,
+  "attiva": 7.61,
+  "settimana": 8.34,
+  "guarda": 9.29,
+  "neanche": 10.15,
+  "negozio3": 10.81,
+  "n12": 11.48,
+  "posti": 11.94,
+  "liberi": 13.12,
+  "bar": 13.74,
+  "pizzeria": 14.47,
+  "bologna5": 15.12,
+  "mappa5": 15.92,
+  "vede": 16.28,
+  "chiunque": 16.76,
+  "qui": 17.56,
+  "natale": 18.2,
+  "addobbare": 19.2,
+  "attivita": 20.18,
+  "bologna7": 20.81,
+  "tocca": 21.67,
+  "link": 22.03,
+  "bio": 22.57,
+  "mandalo": 23.1,
+  "negozio9": 23.89,
+  "bologna9": 24.38
+ },
+ "audio": {
+  "durata": 25.31
+ },
+ "copertina": {
+  "alto": {
+   "top": 150,
+   "linee": [
+    [
+     "BOLOGNA",
+     true,
+     160
+    ],
+    [
+     "0 NEGOZI 😳",
+     null,
+     130
+    ]
+   ]
+  },
+  "basso": {
+   "top": 1400,
+   "linee": [
+    [
+     "12 POSTI LIBERI",
+     true,
+     112
+    ],
+    [
+     "IL PRIMO SEI TU?",
+     null,
+     92
+    ]
+   ]
+  }
+ }
+}
