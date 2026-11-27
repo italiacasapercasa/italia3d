@@ -69,7 +69,7 @@ export const REGOLE = {
   lotti_liberi: 3,
   cartellone_da: 15,           // cidades com pelo menos estas casas mostram um outdoor "LA TUA PUBBLICITÀ QUI"
   // Natal na piazza (mês-dia, hora de Roma): árvore e luminárias
-  natale: { da: '11-28', a: '01-06' },
+  natale: { da: '11-27', a: '01-06' },
   halloween: { da: '10-27', a: '10-31' },
 };
 
