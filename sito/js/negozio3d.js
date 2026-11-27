@@ -3,8 +3,11 @@ import * as THREE from 'three';
 import { costruisciNegozio } from './modelli.js';
 import { texturaFaccia, carregarImagem, fontePronta } from './insegne.js';
 import { nataleAttivo } from './regole.js';
+import { conNeve } from './neve.js';
 
-const matLoja = new THREE.MeshLambertMaterial({ vertexColors: true });
+// no Natal a loja também ganha neve em cima, menos na prévia do editor (negozio.html), para o lojista ver as cores reais
+const _matLoja = new THREE.MeshLambertMaterial({ vertexColors: true });
+const matLoja = nataleAttivo() && typeof location !== 'undefined' && !/negozio\.html/.test(location.pathname) ? conNeve(_matLoja) : _matLoja;
 
 // "Negozio di Natale" (patrocínio pago, data/natale.json): neve no telhado, luzinhas na fachada, guirlanda na porta e
 // arvorezinha com estrela ao lado. Medidas do prédio de costruisciNegozio: W 0.72, frente em z 0.2, altura H.

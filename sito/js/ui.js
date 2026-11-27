@@ -1,5 +1,6 @@
 // Interface: busca, abas, painéis (casa, cidade, região, Palazzo, classifica, tabellone, senza padrone, come funziona).
 import { REGOLE, NOMI_CARICHE, DESCR_CARICHE, FONTI, COME_GUADAGNARE, num, punti, dataBreve, dataLunga, ora, nataleAttivo } from './regole.js';
+import { contaNegozio } from './statnegozi.js';
 import { iconaLivello } from './icone.js';
 import { Fotografo } from './foto.js';
 import { immagineCasa, immagineFondazione, immagineCitta, PERFIL } from './storie.js';
@@ -471,11 +472,13 @@ export class UI {
       ${cm.logo ? `<img class="logo-commercio" src="${esc(cm.logo)}" alt="">` : ''}
       ${cm.descrizione ? `<p class="intro">${esc(cm.descrizione)}</p>` : ''}
       <div class="bottoni">
-        ${wa ? `<a class="botao" href="${esc(wa)}" target="_blank" rel="noopener">💬 Scrivi su WhatsApp</a>` : ''}
-        ${ig ? `<a class="botao sec" href="${esc(ig)}" target="_blank" rel="noopener">📸 @${esc(cm.instagram)}</a>` : ''}
+        ${wa ? `<a class="botao" data-traccia="wa" href="${esc(wa)}" target="_blank" rel="noopener">💬 Scrivi su WhatsApp</a>` : ''}
+        ${ig ? `<a class="botao sec" data-traccia="ig" href="${esc(ig)}" target="_blank" rel="noopener">📸 @${esc(cm.instagram)}</a>` : ''}
       </div>
       ${cm.giocatore && this.D.porConta.get(cm.giocatore) ? `<div class="carta fond" data-casa="${esc(cm.giocatore)}">🏅 <b>Mecenate: @${esc(cm.giocatore)}</b><small>la casa di chi ha messo questa attività sulla mappa</small></div>` : ''}
       <p class="nota">Attività sulla mappa di ${esc(l.nome)}. <a href="negozio.html?citta=${l.comune.istat}">Vuoi anche tu la tua?</a></p>`);
+    contaNegozio(cm.id, 'apri');
+    document.querySelectorAll('[data-traccia]').forEach(a => a.addEventListener('click', () => contaNegozio(cm.id, a.dataset.traccia), { once: true }));
   }
 
   // aba Vetrina: cartelloni em destaque no topo + todos os comércios, com filtros, busca e "vicino a me" (pela casa marcada como minha)
