@@ -450,7 +450,7 @@ export class Decori {
     const agora = Date.now(), novas = new Map();
     for (const x of lista) {
       if (Date.parse(x.scade) <= agora || !this.D.porConta.has(x.conta)) continue;
-      novas.set(x.conta, { id: x.id, conta: x.conta, da: x.da || null, scade: Date.parse(x.scade), sel: { squadra: x.squadra || null, extra: new Set(x.extra ?? []) } });
+      novas.set(x.conta, { id: x.id, conta: x.conta, sp: !!x.sp, da: x.da || null, scade: Date.parse(x.scade), sel: { squadra: x.squadra || null, extra: new Set(x.extra ?? []) } });
     }
     const chave = m => JSON.stringify([...m.values()].map(x => [x.id, x.conta]));
     if (chave(novas) === chave(this.pagate)) return;
@@ -510,7 +510,7 @@ export class Decori {
   // decoração da própria casa (não presente) que o dono pode renovar: ativa, ou vencida há menos de 14 dias
   // (a vencida some do data/decori.json: fica a última vista guardada no navegador)
   rinnovabile(conta) {
-    if (!conta || conta !== this.ui?.minha) return null;
+    if (!this.diretta || !conta || conta !== this.ui?.minha) return null;
     const p = this.pagata(conta);
     if (p && !p.da) { gravar('decora_mia', { conta, scade: p.scade, sel: { squadra: p.sel.squadra, extra: [...p.sel.extra] } }); return { scade: p.scade, sel: p.sel, attiva: true }; }
     if (p) return null;
@@ -602,18 +602,24 @@ export class Decori {
     if (d) return d.da ? `<span class="badge regalo">🎁 Regalo da @${esc(d.da)} · per sempre</span>` : '<span class="badge regalo">✨ Decorata · per sempre</span>';
     const p = this.pagata(casa.conta);
     if (!p) return '';
+    if (p.sp) return `<span class="badge regalo">✨ Casa speciale · fino al ${dataCurta(p.scade)}</span>`;   // diretta 01/12: sem pontos
     const pts = `+${this.punti} punti`;
     return p.da ? `<span class="badge regalo">🎁 Regalo da @${esc(p.da)} · ${pts} · fino al ${dataCurta(p.scade)}</span>` : `<span class="badge regalo">✨ Casa speciale · ${pts} · fino al ${dataCurta(p.scade)}</span>`;
   }
   get punti() { return REGOLE.punti.decoro; }
   // 21/11: decoração agora é com crediti e para sempre (cartão "La tua casa" em ui.js): os botões antigos em euro saem
-  bottone() { return ''; }
+  bottone(casa, eMinha) {
+    if (!this.diretta || !eMinha || this.ui?.conto?.p || this.prop.decori.has(casa.conta)) return '';
+    return `<button class="decora-btn" data-dp="diretta" data-v="${esc(casa.conta)}">✨ Decora fuori · ${eur(this.cfg.prezzo)}<small>${this.cfg.giorni} giorni · senza account · solo estetica</small></button>`;
+  }
+  // venda direta ligada? (negozio.json decora.diretta: só com o produto ATIVO na Hotmart)
+  get diretta() { return this.aperto && !!this.cfg.diretta && !!this.cfg.checkout; }
   bottoneEuro(casa, eMinha) {
     if (!this.aperto) return '';
     const r = eMinha && this.rinnovabile(casa.conta);
     if (r) {
       const g = this.giorniA(r.scade);
-      const nota = r.attiva ? (g <= 1 ? '⏳ Scade domani!' : `Scade tra ${g} giorni`) : '⌛ Scaduta: la casa ha perso i suoi +' + this.punti + ' punti';
+      const nota = r.attiva ? (g <= 1 ? '⏳ Scade domani!' : `Scade tra ${g} giorni`) : '⌛ Scaduta';
       return `<button class="decora-btn rinnova${r.attiva && g > 5 ? '' : ' urgente'}" data-dp="rinnova" data-v="${esc(casa.conta)}">🔄 Rinnova · +${this.cfg.giorni} giorni · ${eur(this.cfg.prezzo)}<small>${nota}</small></button>
         <button class="decora-btn sec" data-decora="${esc(casa.conta)}" data-modo="mia">✨ Cambia decorazione</button>`;
     }
@@ -669,18 +675,20 @@ export class Decori {
     b.hidden = false;
     if (velho) velho.hidden = true;
     // 21/11: a pílula agora oferece a RECARGA de crediti (a decoração continua no cartão da casa)
-    const NOVITA_VER = 'v-ricarica';
+    const NOVITA_VER = 'v-casa-499';
     const testo = b.querySelector('.testo'), selo = b.querySelector('.novita');
     const vista = () => ler('decora_vista') === NOVITA_VER;
     if (selo) selo.hidden = vista();
-    testo.textContent = '💰 Ricarica crediti';
+    // 01/12: a frase "la tua casa 4,99 €" só vale com a 1ª recarga (500 + 500 ≥ 990) e para quem ainda não tem a casa
+    const casaOk = () => { const p = this.ui?.conto?.p, c = this.ui?.conto?.cfg; return !!c?.prima_ricarica?.bonus && (!p || (p.prima_ricarica && p.ricarica && !(p.oggetti ?? []).includes('interni'))); };
+    testo.textContent = casaOk() ? '🏠 La tua casa · 4,99 €' : '💰 Ricarica crediti';
     const frasi = () => {
       const r = this.rinnovabile(this.ui?.minha);
       // curtas (cabem numa linha no celular)
-      const base = ['💰 Ricarica crediti', '🎨 Casa dentro e fuori', '🏰 Castelli e ville', '🛵 Bici, Vespa e auto', '🎁 Fino a +50% crediti'];
+      const base = casaOk() ? ['🏠 La tua casa · 4,99 €', '🛋️ 5 stanze da arredare', '🎨 Dentro e fuori', '♾️ Tua per sempre'] : ['💰 Ricarica crediti', '🏰 Castelli e ville', '🛵 Bici, Vespa e auto', '🎁 Fino a +50% crediti'];
       return r && (!r.attiva || this.giorniA(r.scade) <= 5) ? ['🔄 Rinnova la casa', ...base] : base;
     };
-    const seli = ['NOVITÀ', '+50%', '🏰 1 PER REGIONE'];
+    const seli = ['NOVITÀ', 'PER SEMPRE', '🏰 1 PER REGIONE'];
     let i = 0, k = 0;
     setInterval(() => {
       const f = frasi();
@@ -696,7 +704,8 @@ export class Decori {
     b.onclick = () => {
       gravar('decora_vista', NOVITA_VER); if (selo) selo.hidden = true;
       if (testo.textContent.includes('Rinnova')) return this.home();
-      this.ui.conto?.apriRicarica('', 'pillola');
+      const ct = this.ui.conto, prezzo = ct?.cfg?.interni?.prezzo ?? 990;
+      ct?.apriRicarica('', 'pillola', casaOk() ? { nome: 'la tua casa (dentro e fuori, per sempre)', manca: Math.max(1, prezzo - (ct.p?.saldo ?? 0)), casa: true } : null);
     };
   }
 
@@ -711,6 +720,7 @@ export class Decori {
       eff: () => { const s = ed.sel.extra; s.has(v) ? s.delete(v) : s.add(v); if (v === 'oro' && s.has('oro')) ed.sel.squadra = null; this.aggiorna(); },
       notte: () => { this.mappa.definirNotte(v === '1'); if (this.festa?.luci) this.festa.luci.visible = v === '1'; },
       checkout: () => this.checkout(),
+      diretta: () => { const c = this.D.porConta.get(v); if (c && this.diretta) this.editor('mia', c); },
       salva: () => (this.ui.conto?.p ? this.salva(t) : (this.ui.aviso('Entra nel tuo account per decorare.'), this.ui.conto?.apri())),
       fuori: () => { const ps = this.ui.passeggio; if (ps?.ativo) { ps.esci(); setTimeout(() => this.apri(v), 1000); } else this.apri(v); },
       rinnova: () => this.rinnova(v),
@@ -833,6 +843,12 @@ export class Decori {
     else if (regalo) { tit = `🎁 Regala · ${num(this.prezzoRegalo())} 💰`; sub = `per sempre${haCasa ? ' · prezzo speciale: hai già la tua casa' : ' · 490 💰 se hai già la tua casa'}`; }
     else if (haCasa) { tit = '✅ Salva · è tua per sempre'; sub = 'puoi cambiarla quando vuoi, gratis'; }
     else { tit = `🏠 Sblocca la tua casa · ${num(conto.cfg?.interni?.prezzo ?? 990)} 💰`; sub = 'decorala dentro e fuori, per sempre'; }
+    if (!conto?.p && !regalo && this.diretta) {   // duas opções claras, com o que cada uma dá
+      $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="checkout" ${n ? '' : 'disabled'}>${n ? `✨ Solo fuori · ${eur(this.cfg.prezzo)}` : 'Scegli almeno un effetto'}<small>${this.cfg.giorni} giorni, poi si spegne · senza account</small></button>
+        <button class="decora-btn sec" data-dp="salva">🏠 Dentro e fuori, per sempre<small>con l’account · ${num(conto?.cfg?.interni?.prezzo ?? 990)} 💰</small></button>
+        <p class="nota" style="text-align:center;margin-top:6px">Solo estetica: la decorazione non dà punti.</p>`;
+      return;
+    }
     $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="salva" ${n || (!regalo && haCasa) ? '' : 'disabled'}>${n || (!regalo && haCasa) ? tit : 'Scegli almeno un effetto'}<small>${sub}</small></button>
       <p class="nota" style="text-align:center;margin-top:6px">Solo estetica: la decorazione non dà punti.</p>`;
   }
@@ -846,7 +862,7 @@ export class Decori {
     this.ui.abrir(`
       <h2>${ed.rinnovo ? 'Rinnova la tua casa 🔄' : 'Quasi fatto! 🔒'}</h2>
       <div class="sub">${ed.modo === 'regalo' ? `Regalo per @${esc(ed.casa.conta)} da @${esc(ed.da)}` : `Casa di @${esc(ed.casa.conta)}`} · ${n} ${n === 1 ? 'effetto' : 'effetti'} · ${this.cfg.giorni} giorni · <b>${eur(this.cfg.prezzo)}</b></div>
-      <div class="vantaggio-dec">⭐ +${this.punti} punti · ${p ? `scade il ${dataCurta(p.scade)} → <b>nuova scadenza ${dataCurta(fine)}</b>` : `visibile a tutti fino al <b>${dataCurta(fine)}</b>`}</div>
+      <div class="vantaggio-dec">✨ Solo estetica, niente punti · ${p ? `scade il ${dataCurta(p.scade)} → <b>nuova scadenza ${dataCurta(fine)}</b>` : `visibile a tutti fino al <b>${dataCurta(fine)}</b>`}</div>
       <label class="consenso-dec"><input type="checkbox" id="dec-ok"><span>Voglio che la decorazione si attivi subito dopo il pagamento. Ho letto la <a href="privacy.html#decorazioni" target="_blank" rel="noopener">privacy</a>.</span></label>
       <div class="regola">👨‍👩‍👧 Hai meno di 18 anni? Chiedi a un genitore prima di pagare.</div>
       <button class="paga-dec" data-dp="paga" style="margin-top:12px">Vai al pagamento sicuro · ${eur(this.cfg.prezzo)}<small>carta, PayPal, Google Pay · con Hotmart</small></button>
@@ -855,6 +871,7 @@ export class Decori {
 
   async paga(botao) {
     const ed = this.ed;
+    if (!this.diretta) return this.ui.aviso('La vendita diretta è chiusa in questo momento.');
     if (!$('#dec-ok')?.checked) return this.ui.aviso('Spunta la casella per continuare.');
     if (!this.cfg.checkout) return this.ui.aviso('Pagamento non ancora disponibile. Riprova più tardi.');
     botao.disabled = true;
@@ -892,7 +909,6 @@ export class Decori {
     this.ui.abrir(`
       <h2>${regalo ? 'Regalo consegnato! 🎁' : 'Fatto! La tua casa brilla ✨'}</h2>
       <div class="sub">${regalo ? `@${esc(casa.conta)} lo vede appena apre la mappa. Mandagli la storia e taggalo! 👇` : `Ora la vedono tutti sulla mappa, fino al ${dataCurta(p.scade)}.`}</div>
-      <div class="vantaggio-dec">⭐ +${this.punti} punti ${regalo ? 'alla sua casa' : 'alla tua casa'}: arrivano entro 10 minuti.</div>
       <div class="anteprima vuota" id="dec-img">preparo la storia…</div>
       <div class="bottoni"><button class="sec" data-dp="home">✨ Decora un’altra casa</button></div>`);
     await new Promise(r => setTimeout(r, 1800));   // espera o voo da câmera

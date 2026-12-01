@@ -206,7 +206,7 @@ try {
       const rigenera = lista => {
         const por = new Map();
         for (const p of lista.filter(ativa)) if (!por.has(p.conta) || p.attivo_da > por.get(p.conta).attivo_da) por.set(p.conta, p);
-        const pub = { agg: new Date().toISOString(), decori: [...por.values()].map(p => ({ id: p.id, conta: p.conta, da: p.da ?? '', squadra: p.squadra ?? '', extra: p.extra ?? [], attivo_da: p.attivo_da ?? '', scade: p.scade })) };
+        const pub = { agg: new Date().toISOString(), decori: [...por.values()].map(p => ({ id: p.id, conta: p.conta, da: p.da ?? '', squadra: p.squadra ?? '', extra: p.extra ?? [], attivo_da: p.attivo_da ?? '', scade: p.scade, ...(p.sp ? { sp: true } : {}) })) };
         const arq = path.join(local, 'decori-pubblico.json');
         fs.writeFileSync(arq, JSON.stringify(pub));
         fs.writeFileSync(path.join(RAIZ, 'dati-grezzi', 'decori.json'), JSON.stringify(pub));   // aggiorna.mjs no PC lê daqui (+pontos)

@@ -92,6 +92,7 @@ export class Conto {
       <p class="nota">Non arriva ancora? <button class="ct-link" data-ct="codice" id="ct-rimanda">Mandamelo di nuovo</button></p>`;
     return `<h2>👤 Il tuo account</h2>
       <div class="sub">Entra con la tua email: ti mandiamo un codice. Niente password da ricordare.</div>
+      ${this._serve?.casa && this.cfg?.prima_ricarica ? `<div class="ct-prima">🏠 <b>La tua casa, dentro e fuori: 4,99 €</b><small>Una volta sola, resta tua per sempre. La prima ricarica vale doppio: 1.000 💰, la casa ne costa ${n(this.cfg?.interni?.prezzo ?? 990)}. Minorenne? Chiedi prima a un genitore.</small></div>` : ''}
       ${vantaggi}
       <div class="ms-campo"><input id="ct-email" type="email" autocomplete="email" inputmode="email" placeholder="la.tua@email.it" value="${esc(this.email)}" aria-label="Email"></div>
       <div class="bottoni"><button data-ct="codice">📩 Mandami il codice</button></div>
@@ -116,7 +117,7 @@ export class Conto {
         <div class="bottoni"><button data-ct="collega">Usa questa casa</button></div></div>`;
     else if (p.conta) ig = `<div class="ms-ok">📸 Instagram collegato: <b>@${esc(p.conta)}</b></div>`;
     else if (p.attesa) ig = `<div class="ms-codice">📸 Per collegare <b>@${esc(p.attesa.conta)}</b> commenta questo codice sotto un nostro post su Instagram:<br>
-        <span class="cod">${esc(p.attesa.codice)}</span><br><small>Entro circa 30 minuti il tuo account si collega da solo e ricevi i crediti del giorno.</small>
+        <span class="cod">${esc(p.attesa.codice)}</span><br><small>Il robot legge i commenti a turni: di solito ci vuole <b>qualche ora</b>. Poi il tuo account si collega da solo: non serve commentare di nuovo.</small>
         <button data-ct="copia">📋 Copia il codice e apri Instagram</button></div>
         <div class="bottoni"><button class="sec" data-ct="io">🔄 Controlla</button><button class="sec" data-ct="scollega">✏️ Cambia @</button></div>`;
     else ig = `<div class="ms-chi"><label for="ct-conta">📸 Collega il tuo Instagram per ricevere i crediti ogni giorno</label>
@@ -162,7 +163,7 @@ export class Conto {
     const paga = `<div class="ct-paga" id="ct-paga" hidden><div class="ct-paga-tit"></div>
       <label class="ct-subito"><input type="checkbox" id="ct-subito"> ⚡ Voglio i crediti subito. So che, una volta ricevuti, perdo il diritto di recesso (in caso di rimborso i crediti vengono tolti).</label>
       <button data-ct="paga" class="ct-paga-btn"></button></div>`;
-    const pacchi = p.ricarica ? `<h3 class="ct-h" id="ct-ricarica">💳 Ricarica crediti</h3>${banner}${giusto ? `<div class="ct-serve">Ti mancano <b>${n(serve.manca)} 💰</b> per ${esc(serve.nome)}</div>` : ''}<div class="ct-pacchi">${pacchiOk.map(tastoPacco).join('')}</div>${paga}${fiducia}` : '';
+    const pacchi = p.ricarica ? `<h3 class="ct-h" id="ct-ricarica">💳 Ricarica crediti</h3>${banner}${giusto ? `<div class="ct-serve">Ti mancano <b>${n(serve.manca)} 💰</b> per ${esc(serve.nome)}${!p.conta && serve.casa ? `<br><small>📸 Per sbloccarla serve il tuo Instagram collegato (può volerci qualche ora): collegalo prima di pagare.</small>` : ''}</div>` : ''}<div class="ct-pacchi">${pacchiOk.map(tastoPacco).join('')}</div>${paga}${fiducia}` : '';
     const mov = (p.ultimi ?? []).map(m => `<li><span>${TIPI[m.tipo] ?? (TIPI[String(m.tipo).replace('prova_', '')] ? `🛠️ ${TIPI[m.tipo.replace('prova_', '')]}` : esc(m.tipo))}</span><small>${new Date(m.em).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })}</small><b class="${m.delta < 0 ? 'neg' : ''}">${m.delta > 0 ? '+' : ''}${n(m.delta)}</b></li>`).join('');
     return `<h2>💰 Il tuo account</h2><div class="sub">${esc(p.email)}</div>
       <div class="ct-saldo"><b>${n(p.saldo)}</b><span>💰 crediti</span></div>
@@ -245,7 +246,11 @@ export class Conto {
         try { const j = await this.api('entra', { email: this.email, codice: c }); this.p = j.profilo; this.passo = 'email'; } finally { this._entrando = false; }
         this.ui.aviso(this.p.saldo ? `Bentornato! 💰 ${n(this.p.saldo)}` : 'Benvenuto! 🎉');
         await this.depoisDeEntrar(true);
-      } else if (a === 'io') { this.p = (await this.api('io')).profilo; await this.depoisDeEntrar(true); if (!this.p?.conta) this.ui.aviso('Non ancora: il robot controlla i commenti ogni mezz’ora circa.'); }
+        if (this._serve?.casa) {   // entrou vindo da pílula: refaz a conta do que falta e mostra a recarga (a menos que já tenha a casa)
+          if ((this.p.oggetti ?? []).includes('interni')) this._serve = null;
+          else { this._serve.manca = Math.max(1, (this.cfg?.interni?.prezzo ?? 990) - (this.p.saldo ?? 0)); this.apri(); setTimeout(() => $('#ct-ricarica')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160); }
+        }
+      } else if (a === 'io') { this.p = (await this.api('io')).profilo; await this.depoisDeEntrar(true); if (!this.p?.conta) this.ui.aviso('Non ancora: il robot legge i commenti a turni, può volerci qualche ora.'); }
       else if (a === 'collega') {
         const c = ($('#ct-conta')?.value ?? '').trim().replace(/^@/, '').toLowerCase();
         if (!c) return this.ui.aviso('Scrivi il tuo nome Instagram.');

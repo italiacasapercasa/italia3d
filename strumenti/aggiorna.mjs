@@ -63,9 +63,9 @@ export function montarEventi({ posts, comentarios, storie, tags = [], cfg, log =
   // comércios aprovados (amministra.mjs approva): ts = aprovação, fino = fim do período pago
   const commerci = ler(path.join(CFG, 'commerci.json'), []).map(n => ({ ...n, ts: Date.parse(n.approvato), fino: n.fino ? Date.parse(n.fino) : null }));
   // casas decoradas pagas: cópia do data/decori.json do site (o ci.mjs baixa a cada execução); só as ativas dão pontos
-  const decori = (ler(path.join(RAIZ, 'dati-grezzi', 'decori.json'), {}).decori ?? [])
+  const decori = (ler(path.join(RAIZ, 'dati-grezzi', 'decori.json'), {}).decori ?? []).filter(d => !d.sp)
     .map(d => ({ conta: d.conta, ts: d.attivo_da ? Date.parse(d.attivo_da) : null, scade: Date.parse(d.scade) }))
-    .filter(d => d.conta && d.scade);
+    .filter(d => d.conta && d.scade);   // "sp" (venda direta de 01/12): só estética, já saiu na linha de cima
   const proprio = (cfg.username ?? '').toLowerCase();
   const bloccati = new Set(mod.bloccati.map(s => s.toLowerCase()));
   const missioni = montarMissioni(comentarios, proprio, log);

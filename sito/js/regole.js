@@ -133,7 +133,6 @@ export const COME_GUADAGNARE = p => [
   ['storia', 'Storia con il nostro @', `+${p.storia} (1 al giorno) e casa in fiamme 24 h`],
   ['post', 'Post nel feed con il nostro @', `+${p.post} (1 al giorno): tagga @italiacasapercasa nella foto`],
   ['mecenate', 'Metti la tua attività sulla mappa', `+${p.mecenate} (+${p.misura} su misura) e badge Mecenate: fanno crescere la casa, ma non contano per le elezioni`],
-  ['decoro', 'Decora la tua casa', `+${p.decoro} finché è decorata: la casa cresce, ma non contano per le elezioni`],
   ['missione', 'Missioni: Indovina del giorno', `+${p.missione} se indovini (1 al giorno) · tocca 🎮 Giochi`],
   ['missione_top', 'Classifica dei giochi', `top 3 della settimana: +${REGOLE.missioni.premi.join('/+')} e titolo di Campione`],
   ['casa', 'Avere una casa', `+${p.casa}, una volta`],
