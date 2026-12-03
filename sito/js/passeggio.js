@@ -130,7 +130,7 @@ export class Passeggio {
       return `<button type="button" class="ps-opz${this.mezzoId === id ? ' on' : ''}" data-m="${ho ? 'usa' : 'compra'}" data-v="${id}"><span>${x.icona}</span><b>${x.nome}</b><small>${String(x.velocita).replace('.', ',')}× · ${ho ? (this.mezzoId === id ? '✅ in uso' : 'pronto') : '⭐ Pass'}</small></button>`;
     }).join('');
     this.menu(`<h4>Come ti muovi?</h4><button type="button" class="ps-opz${!this.mezzoId ? ' on' : ''}" data-m="usa" data-v=""><span>🚶</span><b>A piedi</b><small>gratis</small></button>${righe}
-      <p>Con un veicolo vai più veloce e con la 🛣️ strada ti porta da solo in qualsiasi città. ${own.length ? 'Tutti inclusi nel tuo pass ⭐.' : 'Tutti i veicoli sono inclusi nel ⭐ pass, da 7 giorni.'}</p>`);
+      <p>Con un veicolo vai più veloce e con la 🛣️ strada ti porta da solo in qualsiasi città. ${own.length ? 'Tutti inclusi nel tuo pass ⭐.' : 'Tutti i veicoli sono inclusi nel ⭐ pass.'}</p>`);
   }
   async cliqueMenu(e) {
     const b = e.target.closest('button'); if (!b) return;

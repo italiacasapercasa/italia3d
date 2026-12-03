@@ -6,7 +6,6 @@
   "pass": {
     "aperto": false,
     "offerte": [
-      { "id": "p7", "giorni": 7, "prezzo": 1.99, "offerta": "", "checkout": "" },
       { "id": "p30", "giorni": 30, "prezzo": 4.99, "offerta": "", "checkout": "", "etichetta": "più scelto" },
       { "id": "p90", "giorni": 90, "prezzo": 9.99, "offerta": "", "checkout": "", "etichetta": "miglior valore" }
     ]

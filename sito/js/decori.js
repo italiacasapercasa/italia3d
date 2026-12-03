@@ -679,7 +679,7 @@ export class Decori {
     const testo = b.querySelector('.testo'), selo = b.querySelector('.novita');
     const vista = () => ler('decora_vista') === NOVITA_VER;
     if (selo) selo.hidden = vista();
-    const da = () => { const o = this.ui?.conto?.cfg?.pass?.offerte ?? []; return o.length ? `${Math.min(...o.map(x => x.prezzo)).toFixed(2).replace('.', ',')} €` : '1,99 €'; };
+    const da = () => { const o = this.ui?.conto?.cfg?.pass?.offerte ?? []; return o.length ? `${Math.min(...o.map(x => x.prezzo)).toFixed(2).replace('.', ',')} €` : '4,99 €'; };
     testo.textContent = '⭐ Pass casa e veicoli';
     const frasi = () => {
       const r = this.rinnovabile(this.ui?.minha);
@@ -687,7 +687,7 @@ export class Decori {
       const base = this.ui?.conto?.passAttivo() ? ['⭐ Il tuo pass', '🛋️ Arreda la tua casa', '🛵 Bici, Vespa e auto'] : ['⭐ Pass casa e veicoli', `⭐ Pass da ${da()}`, '🛋️ Arreda la tua casa', '🛵 Bici, Vespa e auto', '🏰 Villa e castello'];
       return r && (!r.attiva || this.giorniA(r.scade) <= 5) ? ['🔄 Rinnova la casa', ...base] : base;
     };
-    const seli = ['NOVITÀ', 'GIOCO GRATIS', '7 · 30 · 90 GIORNI'];
+    const seli = ['NOVITÀ', 'GIOCO GRATIS', '30 O 90 GIORNI'];
     let i = 0, k = 0;
     setInterval(() => {
       const f = frasi();
@@ -829,7 +829,7 @@ export class Decori {
     if (ridisegna) this.disegna(ed.casa, this.unisci(ed.casa.conta, ed.sel), regalo ? (ed.da || '…') : null);
     const n = quanti(ed.sel);
     // 03/12: salvar = com o pass (dentro e fora, veículos, villa e castello)
-    const tit = pass ? '✅ Salva' : '⭐ Salva con il pass', sub = pass ? 'puoi cambiarla quando vuoi' : 'dentro e fuori, veicoli, villa e castello · da 7 giorni';
+    const tit = pass ? '✅ Salva' : '⭐ Salva con il pass', sub = pass ? 'puoi cambiarla quando vuoi' : 'dentro e fuori, veicoli, villa e castello · 30 o 90 giorni';
     $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="salva" ${n || pass ? '' : 'disabled'}>${n || pass ? tit : 'Scegli almeno un effetto'}<small>${sub}</small></button>
       <p class="nota" style="text-align:center;margin-top:6px">Solo estetica: la decorazione non dà punti.</p>`;
   }

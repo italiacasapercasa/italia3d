@@ -1,6 +1,6 @@
 // Conta do site + PASS (botão no topo à esquerda). 03/12/2026: os crediti saíram.
 // O jogo é aberto: andar, personagem e roupas são grátis e sem conta (o boneco fica salvo no aparelho).
-// O pass (pagamento único na Hotmart: 7/30/90 dias, data/crediti.json "pass") libera veículos, a casa por dentro e por fora,
+// O pass (pagamento único na Hotmart: 30/90 dias, data/crediti.json "pass") libera veículos, a casa por dentro e por fora,
 // villa e castello. Só para pagar o pass é preciso entrar com e-mail + código (sem senha); o @ pode ir junto no pagamento.
 // Servidor: api/conto.php (sessão por cookie httpOnly).
 import { PERFIL } from './storie.js';
@@ -112,7 +112,7 @@ export class Conto {
       <div>🎨 <b>La tua casa fuori:</b> d’oro, neon, colori della squadra</div>
       <div>🏡 Villa con piscina e 🏰 il castello della tua regione</div></div>`;
   }
-  // os 3 botões do pass (7/30/90 dias)
+  // os botões do pass (30/90 dias; Hotmart: mínimo 3,90 € sem IVA)
   htmlOfferte() {
     if (!this.passAperto) return `<div class="ct-prima">⭐ <b>Il pass arriva a breve!</b><small>Intanto passeggia e crea il tuo personaggio: è tutto gratis.</small></div>`;
     const bt = this.offerte.filter(o => o.checkout).map(o => `<button data-ct="offerta" data-off="${o.id}" class="${this.scelta === o.id ? 'scelto' : ''}">${o.etichetta ? `<i>${esc(o.etichetta)}</i>` : ''}<b>${o.giorni} giorni</b><span>${euro(o.prezzo)}</span><u>${euro(o.prezzo / o.giorni).replace(' €', '')} € al giorno</u></button>`).join('');

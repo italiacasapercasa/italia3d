@@ -297,7 +297,7 @@ function conti_regione_di(string $conta): ?array {
     return $cod !== '' ? ['cod' => $cod, 'nome' => $cod] : null;
 }
 // ---------- PASS (03/12/2026: os crediti saíram) ----------
-// O jogo é aberto (andar, personagem, roupas: grátis, sem conta). O pass (pagamento único na Hotmart, 7/30/90 dias,
+// O jogo é aberto (andar, personagem, roupas: grátis, sem conta). O pass (pagamento único na Hotmart, 30/90 dias,
 // crediti.json "pass") libera por X dias: veículos, a casa por dentro (5 cômodos + todos os móveis), a decoração de fora,
 // villa e castello. Venceu: a casa volta ao normal no mapa, mas tudo o que a pessoa montou fica guardado e volta ao renovar.
 //   u.pass = {fino: ISO, storia: [...]}     conti/pass.json = índice {id: fino (timestamp)} p/ o mapa público e interni.php

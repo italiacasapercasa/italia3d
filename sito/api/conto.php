@@ -252,7 +252,7 @@ if ($acao === 'scollega') {
 // 03/12: os crediti saíram (prêmio do dia, tesouros e recargas)
 if (in_array($acao, ['premio', 'tesoro', 'ricarica'], true)) erro('I crediti non ci sono più: il gioco ora è gratis e per la casa e i veicoli c’è il pass.');
 
-// pass: link de pagamento da oferta escolhida (7/30/90 dias). conta = @ da casa (opcional): ligado no pagamento,
+// pass: link de pagamento da oferta escolhida (30/90 dias). conta = @ da casa (opcional): ligado no pagamento,
 // se ninguém confirmou esse @ com o código CASA. Consenso à execução imediata (art. 59 Codice del Consumo): quadradinho.
 if ($acao === 'pass') {
     $P = (array)($cfg['pass'] ?? []);

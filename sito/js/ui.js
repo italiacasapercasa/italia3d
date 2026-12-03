@@ -343,7 +343,7 @@ export class UI {
     const k = esc(c.conta);
     if (p?.proprietario && !mio) return `<div class="ms-card in-card nuova"><span class="ms-ic">🛠️</span><div class="ms-tx"><b>Prova questa casa</b><small>Solo per il proprietario: dentro, fuori, villa e castello di prova. La casa di @${k} non cambia.</small></div><button data-ct="prova" data-v="${k}">Prova</button></div>`;
     if (mio || (!p?.conta && this.minha === c.conta)) {
-      const min = Math.min(...(cfg?.pass?.offerte ?? [{ prezzo: 1.99 }]).map(o => o.prezzo)), da = `${min.toFixed(2).replace('.', ',')} €`;
+      const min = Math.min(...(cfg?.pass?.offerte ?? [{ prezzo: 4.99 }]).map(o => o.prezzo)), da = `${min.toFixed(2).replace('.', ',')} €`;
       let corpo;
       if (pass && mio) corpo = `<small>Con il tuo pass ⭐: cambiala quando vuoi.</small><div class="casa-duo"><button data-dp="fuori" data-v="${k}">🎨 Fuori</button><button data-interni="entra:${k}">🛋️ Dentro</button></div>`;
       else if (pass) corpo = `<small>Hai il pass ⭐: collega il tuo Instagram per arredarla.</small><div class="casa-duo"><button data-ct="accedi">📸 Collega @${k}</button></div>`;
