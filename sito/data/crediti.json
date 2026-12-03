@@ -4,10 +4,11 @@
   "decora": { "regalo_con_casa": 490, "regalo": 990 },
   "tesori": { "citta": 2, "negozio": 3, "max": 5, "negozi": "tutti" },
   "pass": {
-    "aperto": false,
+    "aperto": true,
+    "hotmart": "U108781120C",
     "offerte": [
-      { "id": "p30", "giorni": 30, "prezzo": 4.99, "offerta": "", "checkout": "", "etichetta": "più scelto" },
-      { "id": "p90", "giorni": 90, "prezzo": 9.99, "offerta": "", "checkout": "", "etichetta": "miglior valore" }
+      { "id": "p30", "giorni": 30, "prezzo": 4.99, "offerta": "8yas6a2e", "checkout": "https://pay.hotmart.com/U108781120C?off=8yas6a2e", "etichetta": "più scelto" },
+      { "id": "p90", "giorni": 90, "prezzo": 9.99, "offerta": "jmnoq3xw", "checkout": "https://pay.hotmart.com/U108781120C?off=jmnoq3xw", "etichetta": "miglior valore" }
     ]
   },
   "ricarica_aperta": false,
