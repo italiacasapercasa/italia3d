@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Registra reel vespa · Italia Casa per Casa</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=block" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<style>
+  :root { --ink: #152033; --giallo: #FFC93C; --rosso: #E0473C; --verde: #2E9B55; --blu: #3FA9F5; --grigio: #5B6475; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #8EBFD2; font-family: 'Nunito', sans-serif; }
+  #mappa { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+  #velo { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #nebbia { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(240,244,248,.15), rgba(240,244,248,.85) 55%, rgba(240,244,248,.35)); opacity: 0; pointer-events: none; }
+  #buio { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(21,32,51,.25), rgba(21,32,51,.72)); opacity: 0; pointer-events: none; }
+  .forte { color: #fff; font-weight: 900; -webkit-text-stroke: 16px var(--ink); paint-order: stroke fill; text-transform: uppercase; letter-spacing: 1px; }
+  .forte .g, .g { color: var(--giallo); }
+  .forte .r { color: #FF6B5E; }
+  #sott { position: absolute; left: 40px; right: 40px; top: 1330px; text-align: center; font-size: 92px; line-height: 1.1; }
+  #fisso { position: absolute; left: 50%; top: 1588px; transform: translateX(-50%); white-space: nowrap; background: rgba(255, 255, 255, .94); color: var(--ink); font-size: 36px; font-weight: 900; border: 4px solid var(--ink); border-radius: 999px; padding: 6px 26px; box-shadow: 0 5px 0 rgba(21,32,51,.25); }
+  .stamp { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; line-height: 1.04; }
+  .el { position: absolute; opacity: 0; }
+  #tags .tg { position: absolute; background: #fff; border: 6px solid var(--ink); border-radius: 999px; padding: 6px 24px; font-size: 44px; font-weight: 900; color: var(--ink); white-space: nowrap; box-shadow: 0 6px 0 rgba(21,32,51,.25); }
+  /* cronometro */
+  #timer { left: 50%; top: 150px; transform: translateX(-50%); background: #fff; border: 9px solid var(--ink); border-radius: 30px; padding: 6px 34px; font-size: 104px; font-weight: 900; color: var(--ink); white-space: nowrap; box-shadow: 0 12px 0 rgba(21,32,51,.3); font-variant-numeric: tabular-nums; }
+  #timer.fine { background: var(--giallo); }
+  #timer small { display: block; font-size: 30px; color: var(--grigio); text-align: center; margin-top: -10px; letter-spacing: 1px; }
+  /* in macchina */
+  #auto { left: 110px; right: 110px; top: 330px; background: #fff; border: 8px solid var(--ink); border-radius: 36px; box-shadow: 0 14px 0 rgba(21,32,51,.3); padding: 22px 30px; text-align: center; }
+  #auto .h { font-size: 46px; font-weight: 900; color: var(--grigio); }
+  #auto .big { font-size: 130px; font-weight: 900; color: var(--rosso); line-height: 1; margin-top: 6px; }
+  #auto .sub { font-size: 36px; font-weight: 800; color: var(--grigio); }
+  /* vs */
+  #vs { left: 50px; right: 50px; top: 260px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+  #vs .c { background: #fff; border: 8px solid var(--ink); border-radius: 34px; padding: 20px 10px; text-align: center; box-shadow: 0 12px 0 rgba(21,32,51,.3); opacity: 0; }
+  #vs .c b { display: block; font-size: 66px; font-weight: 900; color: var(--ink); }
+  #vs .c span { display: block; font-size: 34px; font-weight: 800; color: var(--grigio); }
+  #vs .c em { display: block; font-style: normal; font-size: 80px; font-weight: 900; color: var(--ink); }
+  #vs .x { font-size: 96px; opacity: 0; }
+  /* commenti */
+  #com { left: 70px; right: 70px; top: 230px; background: #fff; border: 8px solid var(--ink); border-radius: 36px; box-shadow: 0 14px 0 rgba(21,32,51,.3); padding: 18px 26px; }
+  #com .h { font-size: 44px; font-weight: 900; color: var(--grigio); margin-bottom: 6px; }
+  #com .r { display: flex; align-items: center; gap: 18px; padding: 10px 0; opacity: 0; border-top: 3px dashed #E3E7EE; }
+  #com .r b { width: 84px; height: 84px; border-radius: 50%; border: 5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 46px; flex: none; }
+  #com .r span { font-size: 48px; font-weight: 900; color: var(--ink); flex: 1; }
+  #com .r i { font-style: normal; font-size: 40px; }
+  /* segui */
+  #segui { left: 90px; right: 90px; top: 300px; background: #fff; border: 8px solid var(--ink); border-radius: 36px; box-shadow: 0 14px 0 rgba(21,32,51,.3); padding: 26px; display: flex; align-items: center; gap: 22px; }
+  #segui img { width: 130px; height: 130px; border-radius: 50%; border: 6px solid var(--ink); }
+  #segui span { flex: 1; font-size: 40px; font-weight: 900; color: var(--ink); line-height: 1.15; }
+  #segui span small { display: block; font-size: 30px; color: var(--grigio); }
+  #segui em { font-style: normal; font-size: 44px; font-weight: 900; color: #fff; background: var(--blu); border: 5px solid var(--ink); border-radius: 22px; padding: 10px 26px; }
+  /* invia */
+  #contatti { left: 80px; right: 80px; top: 300px; background: #fff; border: 8px solid var(--ink); border-radius: 36px; box-shadow: 0 14px 0 rgba(21,32,51,.3); padding: 20px 26px; }
+  #contatti .h { font-size: 44px; font-weight: 900; color: var(--grigio); margin-bottom: 10px; text-align: center; }
+  #contatti .r { display: flex; align-items: center; gap: 22px; padding: 12px 0; opacity: 0; }
+  #contatti .r b { width: 120px; height: 120px; border-radius: 50%; border: 6px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 70px; flex: none; }
+  #contatti .r span { font-size: 46px; font-weight: 900; color: var(--ink); flex: 1; line-height: 1.15; }
+  #contatti .r span small { display: block; font-size: 32px; color: var(--grigio); }
+  #contatti .r em { font-style: normal; font-size: 40px; font-weight: 900; color: #fff; background: var(--blu); border: 5px solid var(--ink); border-radius: 999px; padding: 4px 22px; }
+  #aereo { left: 0; top: 0; font-size: 150px; }
+  #tocco { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: rgba(255,255,255,.55); border: 6px solid #fff; opacity: 0; pointer-events: none; z-index: 5; }
+</style>
+</head>
+<body>
+<canvas id="mappa"></canvas>
+<div id="velo"></div>
+<div id="nebbia"></div>
+<div id="buio"></div>
+<div id="tags"></div>
+<div id="timer" class="el"><span>0:00</span><small>TEMPO NEL GIOCO</small></div>
+<div id="auto" class="el"><div class="h">🚗 IN MACCHINA</div><div class="big">≈ 6 ORE</div><div class="sub">Roma → Milano · 570 km</div></div>
+<div id="vs" class="el"><div class="c"><b>🏛️ ROMA</b><em></em><span>case sulla mappa</span></div><div class="x">⚔️</div><div class="c"><b>🏙️ MILANO</b><em></em><span>case sulla mappa</span></div></div>
+<div id="com" class="el"><div class="h">💬 Commenti</div>
+  <div class="r"><b style="background:#FFE3EF">😎</b><span>Roma, ovvio</span><i>🏛️</i></div>
+  <div class="r"><b style="background:#D5F7EF">🙂</b><span>Milano tutta la vita</span><i>🏙️</i></div>
+  <div class="r"><b style="background:#E5E1FF">🤩</b><span>Roma!!</span><i>🔥</i></div></div>
+<div id="segui" class="el"><img src="favicon.png" alt=""><span>italiacasapercasa<small>le novità escono prima qui</small></span><em>Segui</em></div>
+<div id="contatti" class="el"><div class="h">📤 Invia a…</div>
+  <div class="r"><b style="background:#D5F7EF">🏙️</b><span>Luca<small>milanese doc</small></span><em>INVIA</em></div></div>
+<div id="aereo" class="el">✈️</div>
+<div id="stampi"></div>
+<div id="tocco"></div>
+<div id="sott" class="forte"></div>
+<div id="fisso">🛵 Vespa e casa: ⭐ Pass · link in bio</div>
+<script type="module" src="video/vespa.js"></script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+{
+ "nome": "vespa",
+ "durata": 27.8,
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "ROMA",
+      0.04,
+      true
+     ],
+     [
+      "MILANO",
+      0.28,
+      true
+     ]
+    ]
+   ],
+   "ini": 0.04,
+   "fim": 0.67
+  },
+  {
+   "linee": [
+    [
+     [
+      "IN",
+      0.7
+     ],
+     [
+      "VESPA",
+      0.84,
+      true
+     ]
+    ]
+   ],
+   "ini": 0.7,
+   "fim": 1.46
+  },
+  {
+   "linee": [
+    [
+     [
+      "NELLA",
+      1.49
+     ],
+     [
+      "VITA",
+      1.7
+     ]
+    ],
+    [
+     [
+      "VERA",
+      1.91,
+      true
+     ]
+    ]
+   ],
+   "ini": 1.49,
+   "fim": 2.26
+  },
+  {
+   "linee": [
+    [
+     [
+      "IN",
+      2.29
+     ],
+     [
+      "MACCHINA",
+      2.32
+     ]
+    ]
+   ],
+   "ini": 2.29,
+   "fim": 2.97
+  },
+  {
+   "linee": [
+    [
+     [
+      "SONO",
+      3
+     ],
+     [
+      "QUASI",
+      3.32
+     ],
+     [
+      "SEI",
+      3.74,
+      true
+     ]
+    ],
+    [
+     [
+      "ORE",
+      3.98,
+      true
+     ]
+    ]
+   ],
+   "ini": 3,
+   "fim": 4.66
+  },
+  {
+   "linee": [
+    [
+     [
+      "QUI",
+      4.69
+     ]
+    ]
+   ],
+   "ini": 4.69,
+   "fim": 5.38
+  },
+  {
+   "linee": [
+    [
+     [
+      "GUARDA",
+      5.41
+     ],
+     [
+      "IL",
+      5.66
+     ]
+    ],
+    [
+     [
+      "TIMER",
+      5.81,
+      true
+     ]
+    ]
+   ],
+   "ini": 5.41,
+   "fim": 6.51
+  },
+  {
+   "linee": [
+    [
+     [
+      "PARTI",
+      6.54
+     ],
+     [
+      "DAL",
+      6.78
+     ]
+    ],
+    [
+     [
+      "COLOSSEO",
+      6.92,
+      true
+     ]
+    ]
+   ],
+   "ini": 6.54,
+   "fim": 7.67
+  },
+  {
+   "linee": [
+    [
+     [
+      "PRENDI",
+      7.7
+     ],
+     [
+      "LA",
+      8
+     ]
+    ],
+    [
+     [
+      "STRADA",
+      8.15,
+      true
+     ]
+    ]
+   ],
+   "ini": 7.7,
+   "fim": 8.41
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      8.44
+     ],
+     [
+      "LA",
+      8.57
+     ],
+     [
+      "VESPA",
+      8.68,
+      true
+     ]
+    ]
+   ],
+   "ini": 8.44,
+   "fim": 9.05
+  },
+  {
+   "linee": [
+    [
+     [
+      "GUIDA",
+      9.08
+     ],
+     [
+      "DA",
+      9.48
+     ],
+     [
+      "SOLA",
+      9.64,
+      true
+     ]
+    ]
+   ],
+   "ini": 9.08,
+   "fim": 10.17
+  },
+  {
+   "linee": [
+    [
+     [
+      "TOSCANA",
+      10.2,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.2,
+   "fim": 10.76
+  },
+  {
+   "linee": [
+    [
+     [
+      "EMILIA",
+      10.79,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.79,
+   "fim": 11.38
+  },
+  {
+   "linee": [
+    [
+     [
+      "LA",
+      11.41
+     ],
+     [
+      "NEBBIA",
+      11.45,
+      true
+     ]
+    ],
+    [
+     [
+      "DELLA",
+      11.84
+     ]
+    ]
+   ],
+   "ini": 11.41,
+   "fim": 12.15
+  },
+  {
+   "linee": [
+    [
+     [
+      "PIANURA",
+      12.18,
+      true
+     ]
+    ]
+   ],
+   "ini": 12.18,
+   "fim": 12.75
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      12.78
+     ],
+     [
+      "ARRIVI",
+      12.84
+     ],
+     [
+      "IN",
+      13.14
+     ]
+    ],
+    [
+     [
+      "PIAZZA",
+      13.27,
+      true
+     ]
+    ]
+   ],
+   "ini": 12.78,
+   "fim": 13.61
+  },
+  {
+   "linee": [
+    [
+     [
+      "DUOMO",
+      13.64,
+      true
+     ]
+    ]
+   ],
+   "ini": 13.64,
+   "fim": 13.97
+  },
+  {
+   "linee": [
+    [
+     [
+      "ORA",
+      14
+     ],
+     [
+      "LA",
+      14.25
+     ],
+     [
+      "DOMANDA",
+      14.42,
+      true
+     ]
+    ]
+   ],
+   "ini": 14,
+   "fim": 14.97
+  },
+  {
+   "linee": [
+    [
+     [
+      "VERA",
+      15,
+      true
+     ]
+    ]
+   ],
+   "ini": 15,
+   "fim": 15.61
+  },
+  {
+   "linee": [
+    [
+     [
+      "ROMA",
+      15.64,
+      true
+     ],
+     [
+      "O",
+      15.93
+     ],
+     [
+      "MILANO",
+      16,
+      true
+     ]
+    ]
+   ],
+   "ini": 15.64,
+   "fim": 16.64
+  },
+  {
+   "linee": [
+    [
+     [
+      "QUALE",
+      16.67
+     ],
+     [
+      "CITTÀ",
+      17
+     ]
+    ]
+   ],
+   "ini": 16.67,
+   "fim": 17.34
+  },
+  {
+   "linee": [
+    [
+     [
+      "È",
+      17.37
+     ],
+     [
+      "PIÙ",
+      17.41
+     ],
+     [
+      "BELLA",
+      17.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 17.37,
+   "fim": 17.93
+  },
+  {
+   "linee": [
+    [
+     [
+      "SULLA",
+      17.96
+     ],
+     [
+      "MAPPA",
+      18.46,
+      true
+     ]
+    ]
+   ],
+   "ini": 17.96,
+   "fim": 18.96
+  },
+  {
+   "linee": [
+    [
+     [
+      "SCRIVILO",
+      18.99,
+      true
+     ],
+     [
+      "NEI",
+      19.48
+     ]
+    ],
+    [
+     [
+      "COMMENTI",
+      19.66,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.99,
+   "fim": 20.44
+  },
+  {
+   "linee": [
+    [
+     [
+      "SEGUICI",
+      20.47,
+      true
+     ]
+    ]
+   ],
+   "ini": 20.47,
+   "fim": 21.01
+  },
+  {
+   "linee": [
+    [
+     [
+      "LE",
+      21.04
+     ],
+     [
+      "NOVITÀ",
+      21.15,
+      true
+     ],
+     [
+      "DEL",
+      21.6
+     ]
+    ],
+    [
+     [
+      "GIOCO",
+      21.83
+     ]
+    ]
+   ],
+   "ini": 21.04,
+   "fim": 22.25
+  },
+  {
+   "linee": [
+    [
+     [
+      "ESCONO",
+      22.28
+     ],
+     [
+      "PRIMA",
+      22.67,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.28,
+   "fim": 23.03
+  },
+  {
+   "linee": [
+    [
+     [
+      "QUI",
+      23.06
+     ]
+    ]
+   ],
+   "ini": 23.06,
+   "fim": 23.49
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      23.52
+     ],
+     [
+      "MANDALO",
+      23.59
+     ]
+    ],
+    [
+     [
+      "ALL'AMICO",
+      24.44,
+      true
+     ]
+    ]
+   ],
+   "ini": 23.52,
+   "fim": 24.71
+  },
+  {
+   "linee": [
+    [
+     [
+      "MILANESE",
+      24.74,
+      true
+     ]
+    ]
+   ],
+   "ini": 24.74,
+   "fim": 25.53
+  },
+  {
+   "linee": [
+    [
+     [
+      "CHE",
+      25.56
+     ],
+     [
+      "DICE",
+      25.69
+     ]
+    ],
+    [
+     [
+      "SEMPRE",
+      26.36
+     ]
+    ]
+   ],
+   "ini": 25.56,
+   "fim": 26.38
+  },
+  {
+   "linee": [
+    [
+     [
+      "CHE",
+      26.41
+     ],
+     [
+      "MILANO",
+      26.61,
+      true
+     ],
+     [
+      "È",
+      27.05
+     ]
+    ],
+    [
+     [
+      "MEGLIO",
+      27.13,
+      true
+     ]
+    ]
+   ],
+   "ini": 26.41,
+   "fim": 27.5
+  }
+ ],
+ "parlato": [
+  "Roma Milano in Vespa.",
+  "Nella vita vera, in macchina, sono quasi sei ore.",
+  "Qui? Guarda il timer.",
+  "Parti dal Colosseo,",
+  "prendi la strada e la Vespa guida da sola:",
+  "Toscana, Emilia, la nebbia della pianura…",
+  "e arrivi in Piazza Duomo.",
+  "Ora la domanda vera:",
+  "Roma o Milano?",
+  "Quale città è più bella sulla mappa?",
+  "Scrivilo nei commenti.",
+  "Seguici: le novità del gioco escono prima qui.",
+  "E mandalo alla~ mico~ milanese",
+  "che dice sempre che Milano è meglio."
+ ],
+ "eventi": {
+  "p0": 0,
+  "p1": 1.44,
+  "p2": 4.64,
+  "p3": 6.49,
+  "p4": 7.65,
+  "p5": 10.15,
+  "p6": 12.73,
+  "p7": 13.95,
+  "p8": 15.59,
+  "p9": 16.62,
+  "p10": 18.94,
+  "p11": 20.42,
+  "p12": 23.47,
+  "p13": 25.51,
+  "roma0": 0,
+  "milano0": 0.23,
+  "vespa0": 0.79,
+  "vita": 1.65,
+  "macchina": 2.27,
+  "sei": 3.69,
+  "ore": 3.93,
+  "qui": 4.64,
+  "timer": 5.76,
+  "parti": 6.49,
+  "colosseo": 6.87,
+  "strada": 8.1,
+  "vespa4": 8.63,
+  "guida": 9.03,
+  "sola": 9.59,
+  "toscana": 10.15,
+  "emilia": 10.74,
+  "nebbia": 11.4,
+  "pianura": 12.13,
+  "arrivi": 12.79,
+  "duomo": 13.59,
+  "domanda": 14.37,
+  "roma8": 15.59,
+  "milano8": 15.95,
+  "bella": 17.57,
+  "mappa9": 18.41,
+  "scrivilo": 18.94,
+  "commenti": 19.61,
+  "seguici": 20.42,
+  "novita": 21.1,
+  "prima": 22.62,
+  "mandalo": 23.54,
+  "milanese": 24.69,
+  "sempre": 26.31,
+  "milano13": 26.56,
+  "meglio": 27.08
+ },
+ "audio": {
+  "durata": 27.35
+ },
+ "copertina": {
+  "alto": {
+   "top": 150,
+   "linee": [
+    [
+     "ROMA ➜ MILANO",
+     null,
+     116
+    ],
+    [
+     "IN VESPA 🛵",
+     true,
+     150
+    ]
+   ]
+  },
+  "basso": {
+   "top": 1330,
+   "linee": [
+    [
+     "QUANTO CI",
+     null,
+     100
+    ],
+    [
+     "METTI? ⏱️",
+     true,
+     140
+    ]
+   ]
+  }
+ }
+}

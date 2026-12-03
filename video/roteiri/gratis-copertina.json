@@ -1,0 +1,663 @@
+{
+ "nome": "gratis",
+ "durata": 25.99,
+ "frasi": [
+  {
+   "linee": [
+    [
+     [
+      "DA",
+      0.08
+     ],
+     [
+      "OGGI",
+      0.16,
+      true
+     ],
+     [
+      "ITALIA",
+      0.63
+     ]
+    ]
+   ],
+   "ini": 0.08,
+   "fim": 1.07
+  },
+  {
+   "linee": [
+    [
+     [
+      "CASA",
+      1.1,
+      true
+     ],
+     [
+      "PER",
+      1.42
+     ],
+     [
+      "CASA",
+      1.66,
+      true
+     ]
+    ]
+   ],
+   "ini": 1.1,
+   "fim": 1.96
+  },
+  {
+   "linee": [
+    [
+     [
+      "È",
+      1.99
+     ],
+     [
+      "TUTTO",
+      2.06
+     ],
+     [
+      "GRATIS",
+      2.45,
+      true
+     ]
+    ]
+   ],
+   "ini": 1.99,
+   "fim": 3.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "NIENTE",
+      3.12,
+      true
+     ],
+     [
+      "ACCOUNT",
+      3.55,
+      true
+     ]
+    ]
+   ],
+   "ini": 3.12,
+   "fim": 4.19
+  },
+  {
+   "linee": [
+    [
+     [
+      "NIENTE",
+      4.22,
+      true
+     ],
+     [
+      "CODICI",
+      4.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 4.22,
+   "fim": 5.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "TOCCA",
+      5.12
+     ],
+     [
+      "IL",
+      5.42
+     ],
+     [
+      "LINK",
+      5.54,
+      true
+     ]
+    ]
+   ],
+   "ini": 5.12,
+   "fim": 5.89
+  },
+  {
+   "linee": [
+    [
+     [
+      "CERCA",
+      5.92,
+      true
+     ],
+     [
+      "LA",
+      6.26
+     ],
+     [
+      "TUA",
+      6.39,
+      true
+     ]
+    ],
+    [
+     [
+      "CASA",
+      6.59,
+      true
+     ]
+    ]
+   ],
+   "ini": 5.92,
+   "fim": 6.99
+  },
+  {
+   "linee": [
+    [
+     [
+      "CREA",
+      7.02
+     ],
+     [
+      "IL",
+      7.27
+     ],
+     [
+      "TUO",
+      7.4
+     ]
+    ],
+    [
+     [
+      "PERSONAGGIO",
+      7.59,
+      true
+     ]
+    ]
+   ],
+   "ini": 7.02,
+   "fim": 8.31
+  },
+  {
+   "linee": [
+    [
+     [
+      "E",
+      8.34
+     ],
+     [
+      "CAMMINA",
+      8.6,
+      true
+     ],
+     [
+      "PER",
+      8.9
+     ]
+    ],
+    [
+     [
+      "LE",
+      9
+     ],
+     [
+      "STRADE",
+      9.16,
+      true
+     ]
+    ]
+   ],
+   "ini": 8.34,
+   "fim": 9.41
+  },
+  {
+   "linee": [
+    [
+     [
+      "DELLA",
+      9.44
+     ],
+     [
+      "TUA",
+      9.76,
+      true
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      10.03,
+      true
+     ]
+    ]
+   ],
+   "ini": 9.44,
+   "fim": 10.73
+  },
+  {
+   "linee": [
+    [
+     [
+      "CAMBIA",
+      10.76
+     ],
+     [
+      "VESTITI",
+      11.09,
+      true
+     ]
+    ]
+   ],
+   "ini": 10.76,
+   "fim": 11.49
+  },
+  {
+   "linee": [
+    [
+     [
+      "QUANDO",
+      11.52
+     ],
+     [
+      "VUOI",
+      11.86
+     ]
+    ]
+   ],
+   "ini": 11.52,
+   "fim": 12.14
+  },
+  {
+   "linee": [
+    [
+     [
+      "PERFINO",
+      12.17
+     ],
+     [
+      "IL",
+      12.63
+     ]
+    ],
+    [
+     [
+      "COSTUME",
+      12.76
+     ]
+    ]
+   ],
+   "ini": 12.17,
+   "fim": 13.2
+  },
+  {
+   "linee": [
+    [
+     [
+      "DA",
+      13.23
+     ],
+     [
+      "SUPEREROE",
+      13.4,
+      true
+     ]
+    ]
+   ],
+   "ini": 13.23,
+   "fim": 14.21
+  },
+  {
+   "linee": [
+    [
+     [
+      "VESPA",
+      14.24,
+      true
+     ],
+     [
+      "E",
+      14.72
+     ],
+     [
+      "CASA",
+      14.85,
+      true
+     ]
+    ]
+   ],
+   "ini": 14.24,
+   "fim": 15.18
+  },
+  {
+   "linee": [
+    [
+     [
+      "ARREDATA",
+      15.21,
+      true
+     ]
+    ]
+   ],
+   "ini": 15.21,
+   "fim": 15.95
+  },
+  {
+   "linee": [
+    [
+     [
+      "CON",
+      15.98
+     ],
+     [
+      "IL",
+      16.27
+     ],
+     [
+      "PASS",
+      16.46,
+      true
+     ]
+    ]
+   ],
+   "ini": 15.98,
+   "fim": 17.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "MA",
+      17.12
+     ],
+     [
+      "PER",
+      17.46
+     ]
+    ],
+    [
+     [
+      "CAMMINARE",
+      17.54
+     ]
+    ]
+   ],
+   "ini": 17.12,
+   "fim": 18.26
+  },
+  {
+   "linee": [
+    [
+     [
+      "ZERO",
+      18.29,
+      true
+     ],
+     [
+      "EURO",
+      18.62,
+      true
+     ]
+    ]
+   ],
+   "ini": 18.29,
+   "fim": 19.21
+  },
+  {
+   "linee": [
+    [
+     [
+      "SCRIVI",
+      19.24,
+      true
+     ],
+     [
+      "LA",
+      19.59
+     ],
+     [
+      "TUA",
+      19.72,
+      true
+     ]
+    ],
+    [
+     [
+      "CITTÀ",
+      19.9,
+      true
+     ]
+    ]
+   ],
+   "ini": 19.24,
+   "fim": 20.17
+  },
+  {
+   "linee": [
+    [
+     [
+      "NEI",
+      20.2
+     ],
+     [
+      "COMMENTI",
+      20.38,
+      true
+     ]
+    ]
+   ],
+   "ini": 20.2,
+   "fim": 21.09
+  },
+  {
+   "linee": [
+    [
+     [
+      "LA",
+      21.12
+     ],
+     [
+      "PIÙ",
+      21.24
+     ],
+     [
+      "SCRITTA",
+      21.42,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.12,
+   "fim": 21.85
+  },
+  {
+   "linee": [
+    [
+     [
+      "LA",
+      21.88
+     ],
+     [
+      "GIRIAMO",
+      21.96
+     ],
+     [
+      "A",
+      22.38
+     ]
+    ],
+    [
+     [
+      "PIEDI",
+      22.44,
+      true
+     ]
+    ]
+   ],
+   "ini": 21.88,
+   "fim": 22.71
+  },
+  {
+   "linee": [
+    [
+     [
+      "DOMANI",
+      22.74,
+      true
+     ]
+    ]
+   ],
+   "ini": 22.74,
+   "fim": 23.33
+  },
+  {
+   "linee": [
+    [
+     [
+      "SEGUICI",
+      23.36,
+      true
+     ],
+     [
+      "PER",
+      23.74
+     ]
+    ],
+    [
+     [
+      "VEDERE",
+      23.9
+     ]
+    ]
+   ],
+   "ini": 23.36,
+   "fim": 24.2
+  },
+  {
+   "linee": [
+    [
+     [
+      "SE",
+      24.23
+     ],
+     [
+      "TOCCA",
+      24.34
+     ],
+     [
+      "ALLA",
+      24.61
+     ]
+    ]
+   ],
+   "ini": 24.23,
+   "fim": 24.79
+  },
+  {
+   "linee": [
+    [
+     [
+      "TUA",
+      24.82,
+      true
+     ]
+    ]
+   ],
+   "ini": 24.82,
+   "fim": 25.69
+  }
+ ],
+ "parlato": [
+  "Da oggi Italia Casa per Casa è tutto gratis.",
+  "Niente account, niente codici.",
+  "Tocca il link, cerca la tua casa,",
+  "crea il tuo personaggio",
+  "e cammina per le strade della tua città.",
+  "Cambia vestiti quando vuoi,",
+  "perfino il costume da supereroe.",
+  "Vespa e casa arredata? Con il pass.",
+  "Ma per camminare, zero euro.",
+  "Scrivi la tua città nei commenti:",
+  "la più scritta la giriamo a piedi domani.",
+  "Seguici per vedere se tocca alla tua."
+ ],
+ "eventi": {
+  "p0": 0.03,
+  "p1": 3.07,
+  "p2": 5.07,
+  "p3": 6.97,
+  "p4": 8.29,
+  "p5": 10.71,
+  "p6": 12.12,
+  "p7": 14.19,
+  "p8": 17.07,
+  "p9": 19.19,
+  "p10": 21.07,
+  "p11": 23.31,
+  "gratis": 2.4,
+  "niente": 3.07,
+  "codici": 4.57,
+  "link": 5.49,
+  "cerca": 5.87,
+  "casa2": 6.54,
+  "tuo3": 7.35,
+  "personaggio": 7.54,
+  "cammina": 8.55,
+  "citta4": 9.98,
+  "cambia": 10.71,
+  "vestiti": 11.04,
+  "quando": 11.47,
+  "costume": 12.71,
+  "supereroe": 13.35,
+  "vespa": 14.19,
+  "casa7": 14.8,
+  "arredata": 15.16,
+  "pass": 16.41,
+  "zero": 18.24,
+  "euro": 18.57,
+  "scrivi": 19.19,
+  "citta9": 19.85,
+  "commenti": 20.33,
+  "scritta": 21.37,
+  "piedi": 22.39,
+  "domani": 22.69,
+  "seguici": 23.31,
+  "tocca": 24.29,
+  "tua11": 24.77
+ },
+ "audio": {
+  "durata": 25.54
+ },
+ "copertina": {
+  "alto": {
+   "top": 150,
+   "linee": [
+    [
+     "DA OGGI È",
+     null,
+     110
+    ],
+    [
+     "GRATIS 🎉",
+     true,
+     170
+    ]
+   ]
+  },
+  "basso": {
+   "top": 1330,
+   "linee": [
+    [
+     "CAMMINA NELLA",
+     null,
+     96
+    ],
+    [
+     "TUA CITTÀ 🚶",
+     true,
+     130
+    ]
+   ]
+  }
+ }
+}
