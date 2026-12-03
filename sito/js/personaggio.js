@@ -1,6 +1,6 @@
 // Personagem do jogador (boneco da passeggiata), estilo "avatar" de jogo: corpo em blocos, cabeça redonda com rosto,
 // cabelo, roupa, sapatos e peças por espaço (testa, viso, sopra, sotto, scarpe, collo, schiena, pet, effetto, completo).
-// Grátis: tudo o que está em OPZ (corpo, rosto, cabelos, cores). Pagos com 💰: itens de data/crediti.json "personaggio"
+// 03/12: TUDO grátis e sem conta (salvo no aparelho; com conta também no servidor). OPZ (corpo, rosto, cabelos, cores) + itens de data/crediti.json "personaggio"
 // (cada um com "slot") e os "outfit" (vários itens juntos com desconto, comprados como pgo_<id>).
 // Provador: tocando num item que não tem, ele aparece no boneco antes de comprar.
 // A MESMA lista de opções grátis está em api/conto.php (validação): mudou aqui, mude lá.
@@ -332,14 +332,13 @@ export class EditorPersonaggio {
   }
   get catalogo() { return this.conto.cfg?.personaggio ?? []; }
   get outfit() { return this.conto.cfg?.outfit ?? []; }
-  ho(id) { return (this.conto.p?.oggetti ?? []).includes(`pg_${id}`); }
-  // dopo: função chamada depois de salvar (ex.: começar a passeggiata)
+  ho() { return true; }   // 03/12: tudo grátis para todos
+  // dopo: função chamada depois de salvar (ex.: começar a passeggiata). Sem conta: salvo no aparelho.
   apri(dopo = null, aba = null) {
-    const p = this.conto.p;
-    if (!p) { this.conto.apri(); return; }
+    const p = this.conto.p, atual = this.conto.pg;
     this.dopo = dopo;
-    this.pg = pgValido(p.pg) ?? pgPadrao(p.conta ?? p.email);
-    this.prima = !p.pg; this.prova = null;
+    this.pg = pgValido(atual) ?? pgPadrao(p?.conta ?? p?.email ?? this.ui.minha ?? String(Math.random()));
+    this.prima = !atual; this.prova = null;
     if (aba) this.tab = aba;
     this.render();
   }
@@ -352,25 +351,25 @@ export class EditorPersonaggio {
   }
   render() {
     const pg = this.pg, tab = this.tab, sw = (campo, cores) => `<div class="pg-sw">${cores.map((c, i) => `<button type="button" data-pg="${campo}" data-v="${i}" class="${pg[campo] === i ? 'on' : ''}" style="background:${c}" aria-label="${campo} ${i + 1}"></button>`).join('')}</div>`;
-    const tabs = [['corpo', '🧍 Corpo'], ['capelli', '💇 Capelli'], ['vestiti', '👕 Vestiti'], ['negozio', '🛍️ Negozio']].map(([id, t]) => `<button type="button" data-pg="tab" data-v="${id}" class="${tab === id ? 'on' : ''}">${t}${id === 'negozio' ? '<i class="ps-new">NEW</i>' : ''}</button>`).join('');
+    const tabs = [['corpo', '🧍 Corpo'], ['capelli', '💇 Capelli'], ['vestiti', '👕 Vestiti'], ['negozio', '✨ Accessori']].map(([id, t]) => `<button type="button" data-pg="tab" data-v="${id}" class="${tab === id ? 'on' : ''}">${t}${id === 'negozio' ? '<i class="ps-new">GRATIS</i>' : ''}</button>`).join('');
     let corpo = '';
     if (tab === 'corpo') corpo = `
       <div class="pg-seg"><button type="button" data-pg="c" data-v="uomo" class="${pg.c === 'uomo' ? 'on' : ''}">👨 Uomo</button><button type="button" data-pg="c" data-v="donna" class="${pg.c === 'donna' ? 'on' : ''}">👩 Donna</button></div>
       <h3 class="ct-h">Pelle</h3>${sw('pelle', OPZ.pelle)}
       <h3 class="ct-h">Faccia</h3><div class="pg-facce">${OPZ.facce.map(([id, nome], i) => `<button type="button" data-pg="faccia" data-v="${i}" class="${pg.faccia === i ? 'on' : ''}" title="${nome}"><img alt="${nome}" src="${miniFaccia(OPZ.pelle[pg.pelle], id)}"></button>`).join('')}</div>`;
     else if (tab === 'capelli') corpo = `<h3 class="ct-h">Capelli</h3><div class="pg-opz">${OPZ.capelli.map(([id, nome]) => `<button type="button" data-pg="capelli" data-v="${id}" class="${pg.capelli === id ? 'on' : ''}">${nome}</button>`).join('')}</div>
-      ${pg.capelli !== 'calvo' ? `<h3 class="ct-h">Colore</h3>${sw('colCap', OPZ.colCap)}` : ''}<p class="ct-mini">💇 Altri capelli speciali nel 🛍️ Negozio.</p>`;
+      ${pg.capelli !== 'calvo' ? `<h3 class="ct-h">Colore</h3>${sw('colCap', OPZ.colCap)}` : ''}<p class="ct-mini">💇 Altri capelli speciali in ✨ Accessori.</p>`;
     else if (tab === 'vestiti') corpo = `<h3 class="ct-h">Maglia</h3>${sw('maglia', OPZ.maglia)}
       <h3 class="ct-h">${pg.gonna ? 'Gonna' : 'Pantaloni'}</h3>${sw('pant', OPZ.pant)}
       ${pg.c === 'donna' ? `<div class="pg-opz"><button type="button" data-pg="gonna" data-v="0" class="${!pg.gonna ? 'on' : ''}">👖 Pantaloni</button><button type="button" data-pg="gonna" data-v="1" class="${pg.gonna ? 'on' : ''}">👗 Gonna</button></div>` : ''}
       <h3 class="ct-h">Scarpe</h3>${sw('scarpe', OPZ.scarpe)}
       ${pg.acc.includes('tifoso') ? `<h3 class="ct-h">⚽ Colori della maglia</h3><div class="pg-sw">${SQUADRE_PG.map(([nome, a, b], i) => `<button type="button" data-pg="squadra" data-v="${i}" class="${pg.squadra === i ? 'on' : ''}" style="background:linear-gradient(90deg,${a} 50%,${b} 50%)" aria-label="${nome}"></button>`).join('')}</div>` : ''}
-      <p class="ct-mini">I capi del 🛍️ Negozio prendono i colori che scegli qui.</p>`;
+      <p class="ct-mini">I capi di ✨ Accessori prendono i colori che scegli qui.</p>`;
     else corpo = this.negozio();
     const barraProva = this.prova ? `<div class="pg-prova"><span>👀 Stai provando <b>${esc(this.prova.nome)}</b></span><button type="button" data-pg="compra">${nIt(this.prova.prezzo)} 💰</button><button type="button" class="sec" data-pg="noprova">✕</button></div>` : '';
     this.ui.abrir(`
       <h2>🧍 ${this.prima ? 'Crea il tuo personaggio' : 'Il tuo personaggio'}</h2>
-      <div class="sub">${this.prima ? 'Così ti vedranno passeggiare per le città.' : 'Corpo, faccia, capelli e colori sono gratis. Nel negozio: outfit e accessori.'}</div>
+      <div class="sub">${this.prima ? 'Così passeggi per le città. Tutto gratis.' : 'Corpo, faccia, capelli, vestiti, outfit e accessori: tutto gratis.'}</div>
       <div class="pg-anteprima"><canvas width="280" height="320"></canvas></div>
       ${barraProva}
       <div class="pg-tabs">${tabs}</div>
@@ -387,13 +386,13 @@ export class EditorPersonaggio {
     if (this.cat === 'outfit') cards = this.outfit.map(o => {
       const items = o.items.map(i => this.catalogo.find(x => x.id === i)).filter(Boolean), tutti = items.every(x => this.ho(x.id)), pieno = items.reduce((s, x) => s + x.prezzo, 0);
       const prova = this.prova?.id === `pgo_${o.id}`;
-      return `<button type="button" class="pg-card pg-outfit${prova ? ' prova' : ''}${tutti ? ' mio' : ''}" data-pg="${tutti ? 'veste' : 'prova'}" data-v="pgo_${o.id}"><span>${o.icona}</span><b>${esc(o.nome)}</b><i>${items.map(x => x.icona).join('')}</i><em>${tutti ? '✅ Tuo · indossa tutto' : `<s>${nIt(pieno)}</s> ${nIt(o.prezzo)} 💰`}</em></button>`;
+      return `<button type="button" class="pg-card pg-outfit${prova ? ' prova' : ''}${tutti ? ' mio' : ''}" data-pg="${tutti ? 'veste' : 'prova'}" data-v="pgo_${o.id}"><span>${o.icona}</span><b>${esc(o.nome)}</b><i>${items.map(x => x.icona).join('')}</i><em>${tutti ? '👕 Indossa tutto' : `<s>${nIt(pieno)}</s> ${nIt(o.prezzo)} 💰`}</em></button>`;
     }).join('');
     else cards = this.catalogo.filter(x => (x.slot ?? SLOT[x.id]) === this.cat).map(x => {
       const ho = this.ho(x.id), on = this.pg.acc.includes(x.id), prova = this.prova?.id === `pg_${x.id}`;
       return `<button type="button" class="pg-card${on ? ' on' : ''}${prova ? ' prova' : ''}${ho ? ' mio' : ''}" data-pg="${ho ? 'acc' : 'prova'}" data-v="${x.id}"><span>${x.icona}</span><b>${esc(x.nome)}</b><em>${ho ? (on ? '✅ Indossato' : '👕 Indossa') : `${x.nuovo ? '<u>NEW</u> ' : ''}${nIt(x.prezzo)} 💰`}</em></button>`;
     }).join('');
-    return `<p class="ct-mini">Tocca per provarlo addosso prima di comprarlo. Comprato una volta, è tuo per sempre. Hai ${nIt(this.conto.p?.saldo ?? 0)} 💰 · ${own} capi tuoi.</p>
+    return `<p class="ct-mini">🆓 Tutto gratis: tocca per indossarlo, tocca di nuovo per toglierlo. ${own} capi da provare.</p>
       <div class="pg-cats">${chips}</div><div class="pg-griglia">${cards}</div>`;
   }
   async azione(b) {
@@ -426,9 +425,8 @@ export class EditorPersonaggio {
   }
   async salva() {
     try {
-      const pg = { ...this.pg, acc: this.pg.acc.filter(a => this.ho(a)) };   // o que está só provando não vai
-      const j = await this.conto.api('personaggio', { pg });
-      this.conto.p = j.profilo;
+      const pg = { ...this.pg };
+      await this.conto.salvaPg(pg);   // no aparelho (e na conta, se entrou)
       this.ferma();
       this.ui.aviso('🧍 Personaggio salvato!');
       const dopo = this.dopo; this.dopo = null; this.prova = null;

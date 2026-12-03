@@ -51,6 +51,7 @@ $d = json_decode((string)file_get_contents('php://input', false, null, 0, 4000),
 if (!is_array($d)) erro('Richiesta non valida.');
 $acao = (string)($d['a'] ?? '');
 $cfg = conti_cfg();
+conti_pass_scadenze();   // pass vencido: a casa volta ao normal no mapa
 
 // o que o navegador vê da conta
 function profilo(array $u): array {
@@ -66,7 +67,8 @@ function profilo(array $u): array {
         'premio_oggi' => ($serie['ultimo'] ?? '') === $oggi,
         'ultimi' => array_slice((array)($u['ultimi'] ?? []), 0, 10),
         'pg' => $u['pg'] ?? null,
-        'oggetti' => array_values((array)($u['oggetti'] ?? [])),
+        'oggetti' => conti_oggetti($u),
+        'pass' => ['attivo' => conti_pass_attivo($u), 'fino' => conti_pass_fino($u) ? gmdate('c', conti_pass_fino($u)) : null, 'conta' => $u['pass_conta'] ?? null],
         'ricarica' => (bool)($cfg['ricarica_aperta'] ?? false),
         'prima_ricarica' => !empty($cfg['ricarica_aperta']) && empty($u['proprietario']) && conti_prima_ricarica(conti_id((string)$u['email'])),
         'proprietario' => !empty($u['proprietario']),
@@ -91,7 +93,7 @@ function conferma_attesa(string $id): ?array {
 if ($acao === 'traccia') {
     if (!conti_limite("traccia|$ip", 120, 3600)) resposta(['ok' => true]);
     $ev = (string)($d['ev'] ?? '');
-    if (in_array($ev, ['apre', 'pacco', 'annulla', 'senza'], true)) conti_traccia($ev, (string)($d['pacco'] ?? ''), (string)($d['da'] ?? ''), conti_sessione_id() ?? '');
+    if (in_array($ev, ['apre', 'pacco', 'annulla', 'senza', 'pass_apre', 'pass_scelta', 'pass_senza'], true)) conti_traccia($ev, (string)($d['pacco'] ?? ''), (string)($d['da'] ?? ''), conti_sessione_id() ?? '');
     resposta(['ok' => true]);
 }
 if ($acao === 'codice') {
@@ -212,12 +214,11 @@ if ($acao === 'personaggio') {
     $pg = ['c' => $c, 'pelle' => $n('pelle', 5), 'capelli' => in_array($p['capelli'] ?? '', $CAP, true) ? $p['capelli'] : ($c === 'uomo' ? 'corti' : 'lunghi'),
         'colCap' => $n('colCap', 10), 'maglia' => $n('maglia', 12), 'pant' => $n('pant', 10), 'gonna' => $c === 'donna' && !empty($p['gonna']),
         'faccia' => $n('faccia', 6), 'scarpe' => $n('scarpe', 6)];
-    // itens pagos vestidos: só os que a conta comprou (pg_<id>); 1 por espaço ("slot" em crediti.json);
+    // itens vestidos (03/12: todos grátis): só os do catálogo; 1 por espaço ("slot" em crediti.json);
     // "completo" ocupa também sopra e sotto; o vestito di Natale ainda a testa
-    $own = (array)($u['oggetti'] ?? []);
-    $acc = array_values(array_filter(array_unique(array_map('strval', (array)($p['acc'] ?? []))), fn($a) => in_array("pg_$a", $own, true)));
     $slotDi = [];
     foreach ((array)(conti_cfg()['personaggio'] ?? []) as $x) $slotDi[(string)$x['id']] = (string)($x['slot'] ?? $x['id']);
+    $acc = array_values(array_filter(array_unique(array_map('strval', (array)($p['acc'] ?? []))), fn($a) => isset($slotDi[$a])));
     $ocupa = fn($a) => $a === 'natale' ? ['completo', 'sopra', 'sotto', 'testa'] : (($slotDi[$a] ?? $a) === 'completo' ? ['completo', 'sopra', 'sotto'] : [$slotDi[$a] ?? $a]);
     $usati = []; $ok = [];
     foreach (array_reverse($acc) as $a) { if (array_intersect($ocupa($a), $usati)) continue; $usati = array_merge($usati, $ocupa($a)); $ok[] = $a; }   // o último vestido ganha
@@ -228,17 +229,15 @@ if ($acao === 'personaggio') {
     resposta(['profilo' => profilo($u)]);
 }
 
-// loja: compra com créditos (preço do servidor, recibo por e-mail)
+// villa / castello (grátis com o pass ativo)
 if ($acao === 'compra') {
-    if ((int)$u['saldo'] < 0) erro('Il tuo saldo è negativo per un rimborso: ricarica per tornare a comprare.');
     [$nuovo, $e] = conti_compra($id, (string)($d['item'] ?? ''));
     if ($e) erro($e);
     resposta(['profilo' => profilo($nuovo)]);
 }
 
-// decoração de fora (própria casa grátis com "la tua casa"; presente 490/990 💰), para sempre, sem pontos
+// decoração de fora da própria casa (com o pass), sem pontos
 if ($acao === 'decora') {
-    if ((int)$u['saldo'] < 0) erro('Il tuo saldo è negativo per un rimborso: ricarica per tornare a comprare.');
     if (!conti_limite("decora|$id", 40, 3600)) erro('Troppe modifiche. Riprova tra un po’.', 429);
     [$nuovo, $e] = conti_decora($id, strtolower(ltrim(trim((string)($d['conta'] ?? '')), '@')), (string)($d['squadra'] ?? ''), (array)($d['extra'] ?? []));
     if ($e) erro($e);
@@ -250,86 +249,31 @@ if ($acao === 'scollega') {
     resposta(['profilo' => profilo($u)]);
 }
 
-if ($acao === 'premio') {
-    if (!empty($u['proprietario'])) erro('Account del proprietario: il premio del giorno resta ai giocatori.');
-    $conta = (string)($u['conta'] ?? '');
-    if ($conta === '') erro('Collega prima il tuo Instagram per ricevere i crediti del giorno.');
-    if (!conti_tem_casa($conta)) erro("@$conta non ha più una casa sulla mappa.");
-    $oggi = conti_oggi();
-    // um prêmio por @ por dia, mesmo trocando de conta
-    $arqDia = conti_dir() . "/premi-$oggi.txt";
-    $f = fopen($arqDia, 'c+');
-    if (!$f || !flock($f, LOCK_EX)) erro('Riprova tra un attimo.', 503);
-    $ja = str_contains("\n" . stream_get_contents($f), "\n$conta\n");
-    $r = null;
-    if (!$ja) {
-        $r = conti_modifica($id, function (array &$u) use ($oggi, $cfg, $conta) {
-            $s = $u['serie'] ?? ['n' => 0, 'ultimo' => null];
-            if (($s['ultimo'] ?? '') === $oggi) return null;
-            $n = ($s['ultimo'] ?? '') === conti_ieri($oggi) ? (int)$s['n'] + 1 : 1;
-            $g = $cfg['giornaliero'] ?? ['base' => 2, 'serie' => []];
-            $bonus = 0;
-            foreach ((array)($g['serie'] ?? []) as [$ogni, $extra]) if ($n % (int)$ogni === 0) { $bonus = (int)$extra; break; }
-            $u['serie'] = ['n' => $n, 'ultimo' => $oggi];
-            conti_movimento($u, (int)$g['base'] + $bonus, $bonus ? 'serie' : 'giornaliero', "$conta $oggi");
-            return ['crediti' => (int)$g['base'] + $bonus, 'bonus' => $bonus, 'serie' => $n];
-        });
-        if ($r) fwrite($f, "$conta\n");
-    }
-    flock($f, LOCK_UN); fclose($f);
-    if (mt_rand(1, 20) === 1) foreach (glob(conti_dir() . '/premi-*.txt') ?: [] as $v) if (filemtime($v) < time() - 5 * 86400) @unlink($v);
-    resposta(['premio' => $r, 'profilo' => profilo(conti_leggi($id))]);
-}
+// 03/12: os crediti saíram (prêmio do dia, tesouros e recargas)
+if (in_array($acao, ['premio', 'tesoro', 'ricarica'], true)) erro('I crediti non ci sono più: il gioco ora è gratis e per la casa e i veicoli c’è il pass.');
 
-// caccia al tesoro (passeggiata): 1 baú por cidade por dia + 1 na frente de cada loja; no máximo N por dia (crediti.json "tesori")
-if ($acao === 'tesoro') {
-    $conta = (string)($u['conta'] ?? '');
-    if ($conta === '') erro('Collega prima il tuo Instagram per raccogliere i tesori.');
-    if (!conti_limite("tesoro|$id", 30, 3600)) erro('Troppi tesori in poco tempo. Riprova più tardi.', 429);
-    $T = $cfg['tesori'] ?? ['citta' => 2, 'negozio' => 3, 'max' => 5];
-    $tipo = (string)($d['tipo'] ?? ''); $rif = (string)($d['id'] ?? '');
-    if ($tipo === 'citta' && preg_match('/^\d{1,6}$/', $rif)) $k = "c$rif";
-    elseif ($tipo === 'negozio' && preg_match('/^[a-z0-9-]{4,40}$/i', $rif)) $k = "n$rif";
-    else erro('Tesoro non valido.');
-    $val = (int)($T[$tipo] ?? 2); $max = (int)($T['max'] ?? 5); $oggi = conti_oggi();
-    // Avvento (patrocínio de Natal, data/natale.json): o baú da loja do dia vale "bonus" vezes mais
-    $avv = false;
-    if ($tipo === 'negozio') {
-        $nat = json_decode((string)@file_get_contents(__DIR__ . '/../data/natale.json'), true) ?: [];
-        if (($nat['avvento'][$oggi] ?? '') === $rif) { $avv = true; $val *= max(1, min(5, (int)($nat['bonus'] ?? 2))); }
-    }
-    $r = conti_modifica($id, function (array &$u) use ($k, $val, $max, $oggi) {
-        $t = $u['tesori'] ?? [];
-        if (($t['giorno'] ?? '') !== $oggi) $t = ['giorno' => $oggi, 'presi' => []];
-        if (in_array($k, $t['presi'], true)) return ['gia' => true, 'n' => count($t['presi'])];
-        if (count($t['presi']) >= $max) return ['pieno' => true, 'n' => count($t['presi'])];
-        $t['presi'][] = $k; $u['tesori'] = $t;
-        conti_movimento($u, $val, 'tesoro', "$k $oggi");
-        return ['crediti' => $val, 'n' => count($t['presi'])];
-    });
-    resposta(['tesoro' => $r + ['max' => $max, 'avvento' => $avv], 'profilo' => profilo(conti_leggi($id))]);
-}
-
-if ($acao === 'ricarica') {
-    if (!($cfg['ricarica_aperta'] ?? false)) erro('Le ricariche aprono presto!');
-    $p = null;
-    foreach ((array)($cfg['pacchi'] ?? []) as $x) if ($x['id'] === ($d['pacco'] ?? '')) $p = $x;
-    if (!$p || empty($p['checkout'])) erro('Pacchetto non disponibile.');
-    $lim = (float)($cfg['limite_mese_euro'] ?? 150);
-    if (conti_euro_mese($id) + (float)$p['prezzo'] > $lim) erro("Puoi ricaricare al massimo " . number_format($lim, 0, ',', '.') . " € ogni 30 giorni.");
-    $url = $p['checkout'] . (str_contains($p['checkout'], '?') ? '&' : '?') . 'sck=c' . $id . '&email=' . rawurlencode((string)$u['email']);
-    conti_traccia('checkout', (string)$p['id'], (string)($d['da'] ?? ''), $id);   // foi para a Hotmart
-    // consentimento para o agradecimento nas stories (só com o quadradinho marcado; nunca marcado por padrão)
-    $gr = !empty($d['grazie']);
-    // prova do consenso à execução imediata (art. 59 Codice del Consumo): "checkbox" (quadradinho, desde 24/11) ou "confirm" (página antiga ainda em cache)
-    // a Hotmart não leva metadata: fica no log (só acrescenta) e na conta
-    $consenso = (!empty($d['subito']) ? 'checkbox ' : 'confirm ') . gmdate('c');
-    @file_put_contents(conti_dir() . '/consensi.log', $consenso . ' ' . (string)$p['id'] . ' ' . $id . "\n", FILE_APPEND | LOCK_EX);
-    conti_modifica($id, function (array &$u) use ($gr, $p, $consenso) {
-        if ($gr) $u['grazie'] = ['em' => gmdate('c'), 'pacco' => (string)$p['id']]; else unset($u['grazie']);
-        $u['consenso'] = $consenso . ' ' . (string)$p['id'];
+// pass: link de pagamento da oferta escolhida (7/30/90 dias). conta = @ da casa (opcional): ligado no pagamento,
+// se ninguém confirmou esse @ com o código CASA. Consenso à execução imediata (art. 59 Codice del Consumo): quadradinho.
+if ($acao === 'pass') {
+    $P = (array)($cfg['pass'] ?? []);
+    if (empty($P['aperto'])) erro('Il pass arriva a breve!');
+    $o = null;
+    foreach ((array)($P['offerte'] ?? []) as $x) if (($x['id'] ?? '') === ($d['offerta'] ?? '') && !empty($x['checkout'])) $o = $x;
+    if (!$o) erro('Offerta non disponibile.');
+    if (!empty($u['proprietario'])) erro('Account del proprietario: il pass è già attivo per le prove.');
+    if (empty($d['subito'])) erro('Spunta la casella per avere il pass subito.');
+    $conta = strtolower(ltrim(trim((string)($d['conta'] ?? '')), '@'));
+    if ($conta !== '' && !preg_match('/^[a-z0-9._]{1,30}$/', $conta)) erro('Scrivi il tuo nome Instagram, senza spazi.');
+    if ($conta !== '' && empty($u['conta']) && !conti_tem_casa($conta)) erro("@$conta non ha ancora una casa sulla mappa. Commenta la tua città sotto un nostro post per averla.");
+    $consenso = 'checkbox ' . gmdate('c');
+    @file_put_contents(conti_dir() . '/consensi.log', $consenso . ' pass_' . (string)$o['id'] . ' ' . $id . "\n", FILE_APPEND | LOCK_EX);
+    conti_modifica($id, function (array &$u) use ($conta, $o, $consenso) {
+        if ($conta !== '' && empty($u['conta'])) $u['pass_conta'] = $conta;
+        $u['consenso'] = $consenso . ' pass_' . (string)$o['id'];
         return $u;
     });
+    conti_traccia('checkout', 'pass' . substr((string)$o['id'], 1), (string)($d['da'] ?? ''), $id);
+    $url = $o['checkout'] . (str_contains($o['checkout'], '?') ? '&' : '?') . 'sck=c' . $id . '&email=' . rawurlencode((string)$u['email']);
     resposta(['url' => $url]);
 }
 

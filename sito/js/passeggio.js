@@ -3,13 +3,12 @@
 // estradas que ligam cada cidade às vizinhas (js/strade.js). Bloqueia só o miolo das quadras (casas) e o mar.
 // Celular: metade esquerda = joystick (aparece onde o dedo toca), metade direita = arrastar gira a câmera, toque abre o cartão.
 // PC: WASD/setas andam (Shift corre), arrastar o mouse gira, clique abre o cartão, Esc sai.
-// Grátis para quem tem conta (js/conto.js). Ligado em mappa.js (mappa.passeggio recebe os eventos e o passo de cada quadro).
+// Grátis para todos, sem conta (03/12; veículos com o pass, js/conto.js). Ligado em mappa.js (mappa.passeggio recebe os eventos e o passo de cada quadro).
 import * as THREE from 'three';
 import { LOTE, RUA, QW, QH, posLote, larguraScarpata, SCARPATA_MIN } from './citta.js';
 import { ALTURA_NIVEL } from './modelli.js';
 import { costruisci, animaAcc } from './personaggio.js';
 import { VEICOLI, SEDUTO, costruisciVeicolo } from './veicoli.js';
-import { Tesori } from './tesori.js';
 import { Strade } from './strade.js';
 import { Minimappa, distTxt } from './minimappa.js';
 
@@ -31,7 +30,7 @@ export class Passeggio {
     this.giro = null;            // dedo/mouse girando a câmera
     this.strade = new Strade(D, mappa, citta);
     this.montarUI();
-    this.tesori = new Tesori(this);
+    this.tesori = null;   // 03/12: caça ao tesouro saiu junto com os crediti (tesori.js fica guardado)
     this.mini = new Minimappa(this);
     addEventListener('keydown', e => {
       if (!this.ativo || /input|textarea/i.test(e.target.tagName)) return;
@@ -84,12 +83,12 @@ export class Passeggio {
     d.querySelector('.ps-menu').oninput = e => { if (e.target.classList.contains('ps-cerca')) this.cerca(e.target.value); };
     d.querySelector('.ps-meta-x').onclick = () => this.annullaMeta();
     d.querySelector('.ps-pg').onclick = () => this.ui.conto?.editor.apri();
-    d.querySelector('.ps-casa').onclick = () => { const c = this.D.porConta.get(this.ui.conto?.p?.conta); if (c) this.avvia(`casa:${c.conta}`); };
+    d.querySelector('.ps-casa').onclick = () => { const c = this.D.porConta.get(this.ui.conto?.miaConta); if (c) this.avvia(`casa:${c.conta}`); };
   }
 
-  // (re)monta o bonequinho com o personagem salvo na conta
+  // (re)monta o bonequinho com o personagem salvo (conta ou aparelho)
   aggiornaOmino() {
-    const pg = this.ui.conto?.p?.pg, k = JSON.stringify(pg ?? null);
+    const pg = this.ui.conto?.pg, k = JSON.stringify(pg ?? null);
     if (this.omino && this._pgk === k) { if (this.ativo) this.omino.visible = true; return; }
     if (this.omino) { this.mappa.scene.remove(this.omino); this.omino.traverse(o => o.geometry?.dispose()); }
     this._pgk = k;
@@ -100,7 +99,7 @@ export class Passeggio {
     this.aggiornaMezzo();
   }
 
-  // ---------- veículos (bici/Vespa/auto comprados com crediti) ----------
+  // ---------- veículos (bici/Vespa/auto: com o pass) ----------
   posseduti() { const o = this.ui.conto?.p?.oggetti ?? []; return VEICOLI.filter(v => o.includes(v)); }
   infoMezzo(id) { return (this.ui.conto?.cfg?.catalogo ?? []).find(x => x.id === id); }
   velocita() { return this.mezzoId ? (this.infoMezzo(this.mezzoId)?.velocita ?? 2) : 1; }
@@ -124,14 +123,14 @@ export class Passeggio {
   menu(html) { const m = this.el.querySelector('.ps-menu'); m.innerHTML = `<button type="button" class="ps-menu-x" data-m="chiudi">✕</button>${html}`; m.classList.add('on'); }
   chiudiMenu() { this.el.querySelector('.ps-menu').classList.remove('on'); }
   menuMezzi() {
-    const own = this.posseduti(), n = v => Number(v).toLocaleString('it-IT');
+    const own = this.posseduti();
     const righe = VEICOLI.map(id => {
       const x = this.infoMezzo(id); if (!x) return '';
       const ho = own.includes(id);
-      return `<button type="button" class="ps-opz${this.mezzoId === id ? ' on' : ''}" data-m="${ho ? 'usa' : 'compra'}" data-v="${id}"><span>${x.icona}</span><b>${x.nome}</b><small>${String(x.velocita).replace('.', ',')}× · ${ho ? (this.mezzoId === id ? '✅ in uso' : 'tuo') : `${n(x.prezzo)} 💰`}</small></button>`;
+      return `<button type="button" class="ps-opz${this.mezzoId === id ? ' on' : ''}" data-m="${ho ? 'usa' : 'compra'}" data-v="${id}"><span>${x.icona}</span><b>${x.nome}</b><small>${String(x.velocita).replace('.', ',')}× · ${ho ? (this.mezzoId === id ? '✅ in uso' : 'pronto') : '⭐ Pass'}</small></button>`;
     }).join('');
     this.menu(`<h4>Come ti muovi?</h4><button type="button" class="ps-opz${!this.mezzoId ? ' on' : ''}" data-m="usa" data-v=""><span>🚶</span><b>A piedi</b><small>gratis</small></button>${righe}
-      <p>Con un veicolo vai più veloce e con la 🛣️ strada ti porta da solo in qualsiasi città. Comprato una volta, è tuo per sempre.</p>`);
+      <p>Con un veicolo vai più veloce e con la 🛣️ strada ti porta da solo in qualsiasi città. ${own.length ? 'Tutti inclusi nel tuo pass ⭐.' : 'Tutti i veicoli sono inclusi nel ⭐ pass, da 7 giorni.'}</p>`);
   }
   async cliqueMenu(e) {
     const b = e.target.closest('button'); if (!b) return;
@@ -304,8 +303,8 @@ export class Passeggio {
   // ---------- entrar / sair ----------  // alvo: "casa:<conta>" ou "luogo:<id>"
   avvia(alvo) {
     const conto = this.ui.conto;
-    if (!conto?.p) { this.ui.aviso('🚶 Entra nel tuo account (è gratis) per passeggiare nella città.'); conto?.apri(); return; }
-    if (!conto.p.pg) { conto.editor.apri(() => this.avvia(alvo)); return; }                // 1ª vez: escolhe o personagem
+    if (!conto) return;
+    if (!conto.pg) { conto.editor.apri(() => this.avvia(alvo)); return; }                   // 1ª vez: escolhe o personagem (grátis, sem conta)
     const [tipo, v] = [alvo.slice(0, alvo.indexOf(':')), alvo.slice(alvo.indexOf(':') + 1)];
     let l, x, z, yaw;
     if (tipo === 'casa') {
@@ -339,7 +338,7 @@ export class Passeggio {
       this.strade.grupo.visible = true;
     }
     this.omino.visible = true;
-    const mia = this.D.porConta.get(conto.p.conta);
+    const mia = this.D.porConta.get(conto.miaConta);
     this.el.querySelector('.ps-casa').hidden = !mia;
     const toque = matchMedia('(pointer: coarse)').matches;
     this.dica(toque ? '👈 Trascina a sinistra per camminare · 👉 a destra per girarti · 🗺️ tocca la mappa in basso per scegliere dove andare' : '⌨️ WASD per camminare (Shift corre) · 🖱️ clicca sulla scena e muovi il mouse per girarti (Q/E) · 🗺️ M apre la mappa', 7000);
@@ -351,7 +350,7 @@ export class Passeggio {
     if (this.l === l) return;
     this.l = l;
     this.el.querySelector('.ps-titolo b').textContent = l.nome;
-    this.tesori.entra(l);
+    this.tesori?.entra(l);
   }
   esci() {
     if (!this.ativo) return;

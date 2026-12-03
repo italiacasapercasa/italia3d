@@ -674,21 +674,20 @@ export class Decori {
     if (!b) return;
     b.hidden = false;
     if (velho) velho.hidden = true;
-    // 21/11: a pílula agora oferece a RECARGA de crediti (a decoração continua no cartão da casa)
-    const NOVITA_VER = 'v-casa-499';
+    // 03/12: a pílula agora oferece o PASS (o jogo ficou grátis; casa e veículos com o pass)
+    const NOVITA_VER = 'v-pass-0312';
     const testo = b.querySelector('.testo'), selo = b.querySelector('.novita');
     const vista = () => ler('decora_vista') === NOVITA_VER;
     if (selo) selo.hidden = vista();
-    // 01/12: a frase "la tua casa 4,99 €" só vale com a 1ª recarga (500 + 500 ≥ 990) e para quem ainda não tem a casa
-    const casaOk = () => { const p = this.ui?.conto?.p, c = this.ui?.conto?.cfg; return !!c?.prima_ricarica?.bonus && (!p || (p.prima_ricarica && p.ricarica && !(p.oggetti ?? []).includes('interni'))); };
-    testo.textContent = casaOk() ? '🏠 La tua casa · 4,99 €' : '💰 Ricarica crediti';
+    const da = () => { const o = this.ui?.conto?.cfg?.pass?.offerte ?? []; return o.length ? `${Math.min(...o.map(x => x.prezzo)).toFixed(2).replace('.', ',')} €` : '1,99 €'; };
+    testo.textContent = '⭐ Pass casa e veicoli';
     const frasi = () => {
       const r = this.rinnovabile(this.ui?.minha);
       // curtas (cabem numa linha no celular)
-      const base = casaOk() ? ['🏠 La tua casa · 4,99 €', '🛋️ 5 stanze da arredare', '🎨 Dentro e fuori', '♾️ Tua per sempre'] : ['💰 Ricarica crediti', '🏰 Castelli e ville', '🛵 Bici, Vespa e auto', '🎁 Fino a +50% crediti'];
+      const base = this.ui?.conto?.passAttivo() ? ['⭐ Il tuo pass', '🛋️ Arreda la tua casa', '🛵 Bici, Vespa e auto'] : ['⭐ Pass casa e veicoli', `⭐ Pass da ${da()}`, '🛋️ Arreda la tua casa', '🛵 Bici, Vespa e auto', '🏰 Villa e castello'];
       return r && (!r.attiva || this.giorniA(r.scade) <= 5) ? ['🔄 Rinnova la casa', ...base] : base;
     };
-    const seli = ['NOVITÀ', 'PER SEMPRE', '🏰 1 PER REGIONE'];
+    const seli = ['NOVITÀ', 'GIOCO GRATIS', '7 · 30 · 90 GIORNI'];
     let i = 0, k = 0;
     setInterval(() => {
       const f = frasi();
@@ -704,8 +703,7 @@ export class Decori {
     b.onclick = () => {
       gravar('decora_vista', NOVITA_VER); if (selo) selo.hidden = true;
       if (testo.textContent.includes('Rinnova')) return this.home();
-      const ct = this.ui.conto, prezzo = ct?.cfg?.interni?.prezzo ?? 990;
-      ct?.apriRicarica('', 'pillola', casaOk() ? { nome: 'la tua casa (dentro e fuori, per sempre)', manca: Math.max(1, prezzo - (ct.p?.saldo ?? 0)), casa: true } : null);
+      this.ui.conto?.apriPass('', 'pillola');
     };
   }
 
@@ -713,7 +711,7 @@ export class Decori {
   azione(t) {
     const d = t.dataset, v = d.v, ed = this.ed;
     ({
-      mia: () => { const c = this.D.porConta.get(this.ui.conto?.p?.conta); if (c) return this.editor('mia', c); this.ui.aviso('Entra e collega il tuo Instagram: poi decori la tua casa.'); this.ui.conto?.apri(); },
+      mia: () => { const c = this.D.porConta.get(this.ui.conto?.miaConta); if (c) return this.editor('mia', c); this.scegli('mia'); },
       regalo: () => this.scegli('regalo'),
       scelto: () => this.editor(d.modo, this.D.porConta.get(v)),
       squadra: () => { ed.sel.squadra = ed.sel.squadra === v ? null : v; if (ed.sel.squadra) ed.sel.extra.delete('oro'); this.aggiorna(); },
@@ -721,7 +719,7 @@ export class Decori {
       notte: () => { this.mappa.definirNotte(v === '1'); if (this.festa?.luci) this.festa.luci.visible = v === '1'; },
       checkout: () => this.checkout(),
       diretta: () => { const c = this.D.porConta.get(v); if (c && this.diretta) this.editor('mia', c); },
-      salva: () => (this.ui.conto?.p ? this.salva(t) : (this.ui.aviso('Entra nel tuo account per decorare.'), this.ui.conto?.apri())),
+      salva: () => this.salva(t),
       fuori: () => { const ps = this.ui.passeggio; if (ps?.ativo) { ps.esci(); setTimeout(() => this.apri(v), 1000); } else this.apri(v); },
       rinnova: () => this.rinnova(v),
       paga: () => this.paga(t),
@@ -733,11 +731,10 @@ export class Decori {
   home() {
     this.annulla(); this.ferma(); document.body.classList.remove('decora-edit');
     this.ui.abrir(`
-      <h2>Rendi speciale una casa ✨</h2>
-      <div class="sub">Provala <b>gratis</b> qui sulla mappa. Con i crediti è <b>per sempre</b>: la tua casa ${num(this.ui.conto?.cfg?.interni?.prezzo ?? 990)} 💰 (dentro e fuori), un regalo ${num(this.prezzoRegalo())} 💰.</div>
+      <h2>Rendi speciale la tua casa ✨</h2>
+      <div class="sub">Provala <b>gratis</b> qui sulla mappa. Con il ⭐ pass resta sulla tua casa e la arredi anche dentro.</div>
       <div class="scelta2">
         <button data-dp="mia"><span class="em">🏠</span><span><b>La mia casa</b><small>Colori della tua squadra, casa d’oro, neon, corona…</small></span></button>
-        <button data-dp="regalo"><span class="em">🎁</span><span><b>Regala a un amico</b><small>Una sorpresa sulla sua casa, con il tuo nome sopra</small></span></button>
       </div>
       <div class="regola">✅ Solo estetica: le decorazioni non danno punti. Presidente e Sindaci li sceglie sempre chi gioca.</div>`);
   }
@@ -754,23 +751,16 @@ export class Decori {
   // botão do painel da casa: casa de outra pessoa = presente; a sua = decorar
   apri(conta, modo) {
     const casa = this.D.porConta.get(conta);
-    if (casa) this.editor(this.ui.conto?.p?.conta === conta ? 'mia' : 'regalo', casa);
+    if (casa) this.editor('mia', casa);   // 03/12: presente (crediti) saiu; só a própria casa
   }
-  // preço do presente: 490 💰 para quem tem "la tua casa", 990 💰 para quem não tem
-  prezzoRegalo() { const c = this.ui.conto, d = c?.cfg?.decora ?? { regalo_con_casa: 490, regalo: 990 }; return (c?.p?.oggetti ?? []).includes('interni') ? d.regalo_con_casa : d.regalo; }
-  // salva a decoração (própria: grátis com a casa; presente: 490/990 💰). Para sempre, sem pontos.
+  prezzoRegalo() { return 0; }   // nome antigo (presente com crediti saiu em 03/12)
+  // salva a decoração da própria casa (com o pass). Sem pontos.
   async salva(botao) {
     const ed = this.ed, conto = this.ui.conto;
-    if (!conto?.p) { this.ui.aviso('Entra nel tuo account per decorare.'); return conto?.apri(); }
-    const mia = ed.modo === 'mia', haCasa = (conto.p.oggetti ?? []).includes('interni');
-    if (mia && !haCasa) {   // ainda não tem a casa: compra (990) e já salva
-      const prezzo = conto.cfg?.interni?.prezzo ?? 990;
-      if (!(await conto.compra('interni', 'la tua casa (dentro e fuori)', prezzo, 'La decori dentro e fuori quando vuoi, per sempre. 5 mobili in regalo.'))) return;
-    } else if (!mia) {
-      const pr = this.prezzoRegalo(), manca = pr - (conto.p.saldo ?? 0);
-      if (manca > 0) { if (confirm(`Il regalo costa ${pr.toLocaleString('it-IT')} 💰: ti mancano ${manca.toLocaleString('it-IT')} 💰.\n\nVuoi ricaricare i crediti?`)) conto.apriRicarica('', 'regalo', { nome: 'il regalo', manca }); return; }
-      if (!confirm(`Regalare questa decorazione a @${ed.casa.conta} per ${pr.toLocaleString('it-IT')} 💰?\nResta sulla sua casa per sempre${conto.p.conta ? `, con «🎁 da @${conto.p.conta}»` : ''}.`)) return;
-    }
+    if (!conto || !ed) return;
+    if (!conto.passAttivo()) { await conto.compra('interni', 'la tua casa decorata dentro e fuori'); return; }   // abre o pass
+    if (!conto.p.proprietario && conto.p.conta !== ed.casa.conta) { this.ui.aviso(`📸 Collega @${ed.casa.conta} al tuo account per salvarla.`); return conto.apri(); }
+    const mia = true;
     botao.disabled = true;
     try {
       conto.p = (await conto.api('decora', { conta: ed.casa.conta, squadra: ed.sel.squadra ?? '', extra: [...ed.sel.extra] })).profilo;
@@ -780,7 +770,7 @@ export class Decori {
       await this.ricaricaProprieta();
       this.ridisegna(casa.conta);
       this.coriandoli();
-      this.ui.aviso(mia ? '✨ La tua casa è decorata, per sempre!' : `🎁 Regalo consegnato a @${casa.conta}!`);
+      this.ui.aviso(mia ? '✨ La tua casa è decorata!' : `🎁 Regalo consegnato a @${casa.conta}!`);
       this.ui.casa(casa, false);
     } catch (e) { botao.disabled = false; this.ui.aviso(e.message); }
   }
@@ -835,21 +825,12 @@ export class Decori {
     const painel = $('#pannello-contenuto');
     painel.querySelectorAll('[data-dp="squadra"]').forEach(b => b.classList.toggle('on', ed.sel.squadra === b.dataset.v));
     painel.querySelectorAll('[data-dp="eff"]').forEach(b => b.classList.toggle('on', ed.sel.extra.has(b.dataset.v)));
-    const regalo = ed.modo === 'regalo', conto = this.ui.conto, haCasa = (conto?.p?.oggetti ?? []).includes('interni');
+    const regalo = ed.modo === 'regalo', conto = this.ui.conto, pass = !!conto?.passAttivo();
     if (ridisegna) this.disegna(ed.casa, this.unisci(ed.casa.conta, ed.sel), regalo ? (ed.da || '…') : null);
-    const n = quanti(ed.sel), num = v => Number(v).toLocaleString('it-IT');
-    let tit, sub;
-    if (!conto?.p) { tit = '👤 Entra per decorare'; sub = 'serve l’account (gratis)'; }
-    else if (regalo) { tit = `🎁 Regala · ${num(this.prezzoRegalo())} 💰`; sub = `per sempre${haCasa ? ' · prezzo speciale: hai già la tua casa' : ' · 490 💰 se hai già la tua casa'}`; }
-    else if (haCasa) { tit = '✅ Salva · è tua per sempre'; sub = 'puoi cambiarla quando vuoi, gratis'; }
-    else { tit = `🏠 Sblocca la tua casa · ${num(conto.cfg?.interni?.prezzo ?? 990)} 💰`; sub = 'decorala dentro e fuori, per sempre'; }
-    if (!conto?.p && !regalo && this.diretta) {   // duas opções claras, com o que cada uma dá
-      $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="checkout" ${n ? '' : 'disabled'}>${n ? `✨ Solo fuori · ${eur(this.cfg.prezzo)}` : 'Scegli almeno un effetto'}<small>${this.cfg.giorni} giorni, poi si spegne · senza account</small></button>
-        <button class="decora-btn sec" data-dp="salva">🏠 Dentro e fuori, per sempre<small>con l’account · ${num(conto?.cfg?.interni?.prezzo ?? 990)} 💰</small></button>
-        <p class="nota" style="text-align:center;margin-top:6px">Solo estetica: la decorazione non dà punti.</p>`;
-      return;
-    }
-    $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="salva" ${n || (!regalo && haCasa) ? '' : 'disabled'}>${n || (!regalo && haCasa) ? tit : 'Scegli almeno un effetto'}<small>${sub}</small></button>
+    const n = quanti(ed.sel);
+    // 03/12: salvar = com o pass (dentro e fora, veículos, villa e castello)
+    const tit = pass ? '✅ Salva' : '⭐ Salva con il pass', sub = pass ? 'puoi cambiarla quando vuoi' : 'dentro e fuori, veicoli, villa e castello · da 7 giorni';
+    $('#dec-conto').innerHTML = `<button class="paga-dec" data-dp="salva" ${n || pass ? '' : 'disabled'}>${n || pass ? tit : 'Scegli almeno un effetto'}<small>${sub}</small></button>
       <p class="nota" style="text-align:center;margin-top:6px">Solo estetica: la decorazione non dà punti.</p>`;
   }
 

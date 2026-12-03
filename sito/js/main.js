@@ -6,6 +6,7 @@ import { criarPunti, criarPuntiCase } from './punti.js';
 import { Etichette } from './etichette.js';
 import { UI } from './ui.js';
 import { Festa } from './festa.js';
+import { Onomastico, onomasticoAttivo } from './onomastico.js';
 import { Decori } from './decori.js';
 import { Missioni } from './missioni.js';
 import { Conto } from './conto.js';
@@ -46,6 +47,7 @@ async function iniciar() {
   };
   const et = new Etichette(document.getElementById('etichette'), mappa, citta, D, abrirRotulo);
   const festa = new Festa(mappa, D);
+  if (onomasticoAttivo()) new Onomastico(mappa, D, citta);
   const decori = new Decori(D, mappa, citta, festa);
   et.decori = decori;
   ui = new UI(D, mappa, citta, et, festa, decori);
@@ -53,7 +55,7 @@ async function iniciar() {
   decori.iniciar();
   ui.missioni = new Missioni(D, ui);
   if (location.hash === '#giochi') ui.missioni.home();   // link da bio / do "Sfida un amico"
-  if (!DEMO) ui.conto = new Conto(D, ui);                // conta + crediti (abre sozinha com #conto)
+  if (!DEMO) ui.conto = new Conto(D, ui);                // conta + pass (abre sozinha com #conto)
   if (!DEMO) ui.passeggio = new Passeggio(D, mappa, citta, ui);   // andar a pé pela cidade (grátis com conta)
   if (!DEMO) ui.interni = new Interni(D, ui);                     // casa con interni (loja de créditos)
   else document.getElementById('mio-conto').hidden = true;

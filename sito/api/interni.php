@@ -13,9 +13,11 @@ function erro(string $msg, int $c = 400): void { http_response_code($c); echo js
 $pasta = conti_dir('interni');
 $valida = fn(string $c) => preg_match('/^[a-z0-9._]{1,30}$/', $c) === 1;
 
+conti_pass_scadenze();
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     header('Cache-Control: public, max-age=60');
-    if (isset($_GET['elenco'])) resposta(['conte' => array_values(json_decode((string)@file_get_contents("$pasta/_elenco.json"), true) ?: [])]);
+    // 03/12: só aparece por dentro a casa de quem tem o pass ativo (vencido: fica guardada, volta ao renovar)
+    if (isset($_GET['elenco'])) resposta(['conte' => array_values(array_filter(json_decode((string)@file_get_contents("$pasta/_elenco.json"), true) ?: [], fn($c) => conti_conta_attiva((string)$c)))]);
     $conta = strtolower((string)($_GET['conta'] ?? ''));
     // dono do jogo testando: lê a versão de prova dele (a casa do jogador fica intacta)
     if ($valida($conta) && isset($_GET['prova'])) {
@@ -25,6 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         // sem versão de prova ainda: começa do interior real do jogador (só leitura), se existir
     }
     if (!$valida($conta) || !is_file("$pasta/$conta.json")) erro('Questa casa non è ancora arredata.', 404);
+    // a própria casa com o pass vencido: o dono ainda vê o que montou (só leitura no js); os outros não
+    $sid = conti_sessione_id(); $su = $sid ? conti_leggi($sid) : null;
+    if (!conti_conta_attiva($conta)) {
+        header('Cache-Control: no-store');
+        if (($su['conta'] ?? '') !== $conta) erro('Questa casa per ora è chiusa.', 404);
+    }
     resposta(['conta' => $conta, 'interno' => json_decode((string)file_get_contents("$pasta/$conta.json"), true)]);
 }
 
@@ -38,9 +46,8 @@ $d = json_decode((string)file_get_contents('php://input', false, null, 0, 20000)
 if (!is_array($d) || ($d['a'] ?? '') !== 'salva') erro('Richiesta non valida.');
 $conta = (string)($u['conta'] ?? '');
 if ($conta === '') erro('Collega prima il tuo Instagram.');
-$own = (array)($u['oggetti'] ?? []);
-if (!in_array('interni', $own, true)) erro('Ti serve la casa con interni.');
-if ((int)$u['saldo'] < 0) erro('Il tuo saldo è negativo per un rimborso: la casa resta bloccata finché non torna positivo.');
+$own = conti_oggetti($u);   // com o pass ativo: interni + todos os móveis
+if (!in_array('interni', $own, true)) erro('Serve il pass per arredare la tua casa. Quello che hai già arredato resta salvato.');
 
 $cfg = conti_cfg();
 $pav = array_column((array)($cfg['interni']['pavimenti'] ?? []), 0);

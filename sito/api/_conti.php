@@ -296,14 +296,80 @@ function conti_regione_di(string $conta): ?array {
     foreach ((array)$geo['regioni'] as $r) if ((string)$r['cod'] === $cod) return ['cod' => $cod, 'nome' => explode('/', (string)$r['nome'])[0]];
     return $cod !== '' ? ['cod' => $cod, 'nome' => $cod] : null;
 }
-// ville e castelli comprados: registro privado + cópia pública (só os @) em data/proprieta.json, lida pelo mapa (decori.js)
+// ---------- PASS (03/12/2026: os crediti saíram) ----------
+// O jogo é aberto (andar, personagem, roupas: grátis, sem conta). O pass (pagamento único na Hotmart, 7/30/90 dias,
+// crediti.json "pass") libera por X dias: veículos, a casa por dentro (5 cômodos + todos os móveis), a decoração de fora,
+// villa e castello. Venceu: a casa volta ao normal no mapa, mas tudo o que a pessoa montou fica guardado e volta ao renovar.
+//   u.pass = {fino: ISO, storia: [...]}     conti/pass.json = índice {id: fino (timestamp)} p/ o mapa público e interni.php
+//   conti/.pass-prossima = próximo vencimento: passou → refaz data/proprieta.json (conti_pass_scadenze, chamado a cada pedido)
+function conti_pass_fino(?array $u): int { return $u ? ((int)strtotime((string)($u['pass']['fino'] ?? '')) ?: 0) : 0; }
+function conti_pass_attivo(?array $u): bool { return $u !== null && (!empty($u['proprietario']) || conti_pass_fino($u) > time()); }
+// o que o pass libera sozinho (villa e castello são escolhas: ficam em u.oggetti, mas também só valem com o pass)
+function conti_pass_oggetti(): array {
+    $c = conti_cfg(); $o = ['interni'];
+    foreach ((array)($c['catalogo'] ?? []) as $x) if (!empty($x['vendita']) && !empty($x['velocita'])) $o[] = (string)$x['id'];
+    foreach ((array)($c['mobili'] ?? []) as $m) if ((int)$m['prezzo'] > 0) $o[] = 'mob_' . $m['id'];
+    return $o;
+}
+// o que a conta pode usar AGORA (o navegador usa esta lista; roupas pg_* agora são grátis para todos)
+function conti_oggetti(array $u): array {
+    $own = array_values(array_filter(array_map('strval', (array)($u['oggetti'] ?? [])), fn($x) => !str_starts_with($x, 'pg_')));
+    if (conti_pass_attivo($u)) return array_values(array_unique(array_merge($own, conti_pass_oggetti())));
+    return array_values(array_diff($own, conti_pass_oggetti(), ['villa', 'castello']));
+}
+function conti_pass_indice(): array { return json_decode((string)@file_get_contents(conti_dir() . '/pass.json'), true) ?: []; }
+function conti_pass_indice_set(string $id, int $fino): void {
+    $f = fopen(conti_dir() . '/pass.json', 'c+');
+    if (!$f || !flock($f, LOCK_EX)) throw new RuntimeException('lock');
+    $i = json_decode((string)stream_get_contents($f), true) ?: [];
+    $i[$id] = $fino;
+    ftruncate($f, 0); rewind($f); fwrite($f, json_encode($i, JSON_UNESCAPED_SLASHES));
+    flock($f, LOCK_UN); fclose($f);
+}
+// o @ tem pass ativo? (casa por dentro visível, decoração no mapa) — pelo índice @ -> conta
+function conti_conta_attiva(string $conta): bool {
+    static $idx = null, $pass = null;
+    $idx ??= json_decode((string)@file_get_contents(conti_dir() . '/conte.json'), true) ?: [];
+    $pass ??= conti_pass_indice();
+    $id = $idx[$conta] ?? null;
+    return $id !== null && (int)($pass[$id] ?? 0) > time();
+}
+// refaz data/proprieta.json com o registro travado (depois de pagamento, reembolso ou vencimento)
+function conti_pass_rigenera(): void {
+    $fr = fopen(conti_dir() . '/proprieta.json', 'c+');
+    if (!$fr || !flock($fr, LOCK_EX)) return;
+    $reg = json_decode((string)stream_get_contents($fr), true) ?: [];
+    conti_proprieta_pubblica($reg);
+    flock($fr, LOCK_UN); fclose($fr);
+}
+// barato: lê 1 número; só refaz o mapa público quando algum pass venceu
+function conti_pass_scadenze(): void {
+    $p = (int)@file_get_contents(conti_dir() . '/.pass-prossima');
+    if ($p > 0 && $p <= time()) conti_pass_rigenera();
+}
+
+// ville, castelli, case e decorações: registro privado + cópia pública (só os @) em data/proprieta.json, lida pelo mapa (decori.js)
+// Entrada com "id" (feita com o pass) só aparece enquanto o pass daquela conta vale; sem "id" = antiga, fica.
 function conti_proprieta_pubblica(array $reg): void {
-    $pub = ['ville' => array_keys((array)($reg['ville'] ?? [])), 'castelli' => [], 'case' => array_keys((array)($reg['case'] ?? [])), 'decori' => []];
-    foreach ((array)($reg['castelli'] ?? []) as $cod => $x) $pub['castelli'][(string)$cod] = ['conta' => $x['conta'], 'regione' => $x['regione'] ?? ''];
-    foreach ((array)($reg['decori'] ?? []) as $conta => $x) $pub['decori'][(string)$conta] = ['squadra' => $x['squadra'] ?? '', 'extra' => array_values((array)($x['extra'] ?? [])), 'da' => $x['da'] ?? ''];
+    $pass = conti_pass_indice(); $ora = time();
+    $vale = fn($x) => !is_array($x) || empty($x['id']) || (int)($pass[$x['id']] ?? 0) > $ora;
+    $pub = ['ville' => [], 'castelli' => [], 'case' => [], 'decori' => []];
+    foreach ((array)($reg['ville'] ?? []) as $conta => $x) if ($vale($x)) $pub['ville'][] = (string)$conta;
+    foreach ((array)($reg['case'] ?? []) as $conta => $x) if ($vale($x)) $pub['case'][] = (string)$conta;
+    foreach ((array)($reg['castelli'] ?? []) as $cod => $x) if ($vale($x)) $pub['castelli'][(string)$cod] = ['conta' => $x['conta'], 'regione' => $x['regione'] ?? ''];
+    foreach ((array)($reg['decori'] ?? []) as $conta => $x) if ($vale($x)) $pub['decori'][(string)$conta] = ['squadra' => $x['squadra'] ?? '', 'extra' => array_values((array)($x['extra'] ?? [])), 'da' => $x['da'] ?? ''];
+    // pass ativo + @ ligado = "la tua casa" (decora dentro e fora)
+    $prossima = 0;
+    foreach ($pass as $id => $fino) {
+        if ((int)$fino <= $ora) continue;
+        $prossima = $prossima ? min($prossima, (int)$fino) : (int)$fino;
+        $c = (string)(conti_leggi((string)$id)['conta'] ?? '');
+        if ($c !== '' && !in_array($c, $pub['case'], true)) $pub['case'][] = $c;
+    }
     $arq = __DIR__ . '/../data/proprieta.json';
     file_put_contents("$arq.tmp", json_encode($pub, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
     rename("$arq.tmp", $arq);
+    file_put_contents(conti_dir() . '/.pass-prossima', (string)$prossima, LOCK_EX);
 }
 
 // ---------- decoração de fora (para sempre, só visual: NÃO dá pontos) ----------
@@ -316,75 +382,54 @@ function conti_decora(string $id, string $conta, string $squadra, array $extra):
     if (!$u0) return [null, 'Account non trovato.'];
     if (!preg_match('/^[a-z0-9._]{1,30}$/', $conta) || !conti_tem_casa($conta)) return [null, "@$conta non ha una casa sulla mappa."];
     $mio = ($u0['conta'] ?? '') === $conta; $prop = !empty($u0['proprietario']);
-    $haCasa = in_array('interni', (array)($u0['oggetti'] ?? []), true);
     $extra = array_values(array_unique(array_map('strval', $extra)));
-    $EFF = $mio ? ['oro', 'neon', 'corona', 'fuochi', 'campione', 'tricolore', 'cornice'] : ['oro', 'neon', 'corona', 'fuochi', 'campione', 'palloncini', 'cornice'];
-    if ($squadra !== '' && (!$mio || !in_array($squadra, CONTI_SQUADRE, true))) return [null, 'Colori non validi.'];
+    $EFF = ['oro', 'neon', 'corona', 'fuochi', 'campione', 'tricolore', 'cornice'];
+    // 03/12: decoração de presente (crediti) saiu; só a própria casa, com o pass
+    if (!$mio) return [null, 'Puoi decorare solo la tua casa.'];
+    if ($squadra !== '' && !in_array($squadra, CONTI_SQUADRE, true)) return [null, 'Colori non validi.'];
     if (array_diff($extra, $EFF)) return [null, 'Effetto non valido.'];
     if (in_array('oro', $extra, true) && $squadra !== '') return [null, 'Scegli la casa d’oro o i colori della squadra, non tutti e due.'];
-    if ($mio && !$haCasa) return [null, 'Prima sblocca la tua casa: poi la decori dentro e fuori quando vuoi, per sempre.'];
-    $cd = conti_cfg()['decora'] ?? ['regalo_con_casa' => 490, 'regalo' => 990];
-    $prezzo = $mio ? 0 : (int)($haCasa ? $cd['regalo_con_casa'] : $cd['regalo']);
-    $sel = ['squadra' => $squadra, 'extra' => $extra, 'da' => $mio ? '' : (string)($u0['conta'] ?? ''), 'em' => gmdate('c')];
+    if (!conti_pass_attivo($u0)) return [null, 'Serve il pass per decorare la tua casa.'];
+    $sel = ['squadra' => $squadra, 'extra' => $extra, 'da' => '', 'em' => gmdate('c'), 'id' => $id];
     if ($prop) return [conti_modifica($id, function (array &$u) use ($conta, $sel) { $u['deco_prova'][$conta] = $sel; return $u; }), null];
     $fr = fopen(conti_dir() . '/proprieta.json', 'c+');
     if (!$fr || !flock($fr, LOCK_EX)) return [null, 'Riprova tra un attimo.'];
     $reg = json_decode((string)stream_get_contents($fr), true) ?: [];
-    $err = null; $u = null;
-    if (!$mio && isset($reg['case'][$conta])) $err = "@$conta ha già la sua casa: la decora da solo/a.";
-    if (!$err) $u = conti_modifica($id, function (array &$u) use ($prezzo, $conta, &$err) {
-        if ($prezzo && (int)$u['saldo'] < $prezzo) { $err = 'Crediti insufficienti: ti mancano ' . number_format($prezzo - (int)$u['saldo'], 0, ',', '.') . ' 💰.'; return $u; }
-        if ($prezzo) conti_movimento($u, -$prezzo, 'regalo_deco', $conta);
-        return $u;
-    });
-    if (!$err) { $reg['decori'][$conta] = $sel; ftruncate($fr, 0); rewind($fr); fwrite($fr, json_encode($reg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); conti_proprieta_pubblica($reg); }
+    $reg['decori'][$conta] = $sel;
+    ftruncate($fr, 0); rewind($fr); fwrite($fr, json_encode($reg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); conti_proprieta_pubblica($reg);
     flock($fr, LOCK_UN); fclose($fr);
-    if ($err) return [null, $err];
-    if ($prezzo) conti_ricevuta($u, -$prezzo, "Hai regalato una decorazione alla casa di @$conta, per sempre. 🎁", "deco $conta", "Ricevuta regalo per @$conta");
-    return [$u, null];
+    return [conti_leggi($id), null];
 }
 
-// compra: tira os créditos, guarda o item na conta e manda o recibo. Devolve [conta atualizada, erro|null]
+// 03/12: com o pass, "compra" só sobra para villa e castello (escolhas da casa, grátis com o pass ativo).
+// Veículos, casa por dentro e móveis já vêm com o pass; roupas do personagem são grátis. Devolve [conta, erro|null]
 function conti_compra(string $id, string $item): array {
-    $L = conti_listino();
-    if (!isset($L[$item])) return [null, 'Questo oggetto non è in vendita.'];
-    $x = $L[$item];
-    $err = null;
-    // villa/castello: o registro fica travado durante a compra (dois pedidos do mesmo castelo ao mesmo tempo: só o 1º leva)
-    $fr = null; $reg = null; $regione = null;
-    $prop = !empty(conti_leggi($id)['proprietario']);   // dono: villa/castello só de prova (fora do registro público)
-    if (!empty($x['casa']) && !$prop) {
+    if (!in_array($item, ['villa', 'castello'], true)) return [null, in_array($item, conti_pass_oggetti(), true) ? 'È già incluso nel pass.' : 'Non serve comprarlo: è gratis.'];
+    $u0 = conti_leggi($id);
+    if (!$u0) return [null, 'Account non trovato.'];
+    if (!conti_pass_attivo($u0)) return [null, 'Serve il pass attivo.'];
+    $err = null; $regione = null; $reg = null; $fr = null;
+    $prop = !empty($u0['proprietario']);   // dono: villa/castello só de prova (fora do registro público)
+    if (!$prop) {   // registro travado: dois pedidos do mesmo castelo ao mesmo tempo, só o 1º leva
         $fr = fopen(conti_dir() . '/proprieta.json', 'c+');
         if (!$fr || !flock($fr, LOCK_EX)) return [null, 'Riprova tra un attimo.'];
         $reg = json_decode((string)stream_get_contents($fr), true) ?: ['ville' => [], 'castelli' => []];
     }
-    $u = conti_modifica($id, function (array &$u) use ($item, $x, &$err, &$reg, &$regione, $prop) {
+    $u = conti_modifica($id, function (array &$u) use ($item, &$err, &$reg, &$regione, $prop) {
         $own = (array)($u['oggetti'] ?? []);
         $conta = (string)($u['conta'] ?? '');
-        if (in_array($item, $own, true)) { $err = 'Ce l’hai già!'; return $u; }
-        if (!empty($x['casa']) && $conta === '') { $err = 'Collega prima il tuo Instagram: è la casa del tuo @ sulla mappa.'; return $u; }
-        if (!empty($x['casa']) && !conti_tem_casa($conta)) { $err = "@$conta non ha una casa sulla mappa."; return $u; }
-        if (!empty($x['serve']) && !in_array($x['serve'], $own, true)) { $err = 'Prima ti serve la casa con interni.'; return $u; }
-        $nuovi = [$item];
-        if (!empty($x['mobili'])) {   // pacote: entram só os móveis que a pessoa ainda não tem
-            $nuovi = array_values(array_diff($x['mobili'], $own));
-            if (!$nuovi) { $err = str_starts_with($item, 'pgo_') ? 'Hai già tutti i capi di questo outfit!' : 'Hai già tutti i mobili di questo pacchetto!'; return $u; }
-        }
+        if ($conta === '') { $err = 'Collega prima il tuo Instagram: è la casa del tuo @ sulla mappa.'; return $u; }
+        if (!conti_tem_casa($conta)) { $err = "@$conta non ha una casa sulla mappa."; return $u; }
         if ($item === 'castello') {
             $regione = conti_regione_di($conta);
             if (!$regione) { $err = 'Non troviamo la regione della tua casa. Riprova più tardi.'; return $u; }
+            if (!$prop) {   // castello de quem tem o pass vencido fica livre
+                $c = $reg['castelli'][$regione['cod']] ?? null;
+                if ($c && ($c['id'] ?? '') !== $u['id'] && (empty($c['id']) || conti_pass_fino(conti_leggi((string)$c['id'])) > time())) { $err = "Il castello della regione {$regione['nome']} è già di @{$c['conta']}. Solo 1 per regione!"; return $u; }
+            }
         }
-        if ($item === 'castello' && !$prop) {
-            $chi = $reg['castelli'][$regione['cod']]['conta'] ?? null;
-            if ($chi) { $err = "Il castello della regione {$regione['nome']} è già di @$chi. Solo 1 per regione!"; return $u; }
-            foreach ((array)$reg['castelli'] as $c) if (($c['conta'] ?? '') === $conta) { $err = 'Hai già un castello!'; return $u; }
-        }
-        if ((int)$u['saldo'] < $x['prezzo']) { $err = 'Crediti insufficienti: ti mancano ' . number_format($x['prezzo'] - (int)$u['saldo'], 0, ',', '.') . ' 💰.'; return $u; }
-        conti_movimento($u, -$x['prezzo'], 'acquisto', $item);
-        if (empty($x['mobili'])) $own[] = $item; else $own = array_merge($own, $nuovi);
-        $u['oggetti'] = array_values(array_unique($own));
+        $u['oggetti'] = array_values(array_unique(array_merge($own, [$item])));
         if ($item === 'villa' && !$prop) $reg['ville'][$conta] = ['id' => $u['id'], 'em' => gmdate('c')];
-        if ($item === 'interni' && !$prop) $reg['case'][$conta] = ['id' => $u['id'], 'em' => gmdate('c')];   // "la tua casa": decora dentro e fuori
         if ($item === 'castello' && !$prop) $reg['castelli'][$regione['cod']] = ['conta' => $conta, 'id' => $u['id'], 'regione' => $regione['nome'], 'em' => gmdate('c')];
         return $u;
     });
@@ -394,9 +439,72 @@ function conti_compra(string $id, string $item): array {
     }
     if (!$u) return [null, 'Account non trovato.'];
     if ($err) return [null, $err];
-    $nome = $item === 'castello' ? "Castello della regione {$regione['nome']}" : $x['nome'];
-    conti_ricevuta($u, -$x['prezzo'], "Hai comprato: $nome. Buon divertimento! 🎉", $item, "Ricevuta acquisto: $nome");
     return [$u, null];
+}
+
+// ---------- pagamento do pass (chamado por hotmart.php) ----------
+function conti_pass_offerta(string $off, $valore): ?array {
+    $P = (array)(conti_cfg()['pass']['offerte'] ?? []);
+    foreach ($P as $p) if ($off !== '' && (string)($p['offerta'] ?? '') === $off) return $p;
+    if (is_numeric($valore)) foreach ($P as $p) if (abs((float)$valore - (float)$p['prezzo']) < 0.05) return $p;   // oferta sem código: pelo valor pago
+    return null;
+}
+// $stato: 'pagato' soma os dias (uma vez por transação; renovação soma no fim do pass atual) · 'rimborsato' tira os dias
+function conti_pass_pagamento(string $email, string $sck, string $off, string $trans, string $stato, $valore): string {
+    $p = conti_pass_offerta($off, $valore);
+    if (!$p) return 'pass sconosciuto';
+    $id = preg_match('/^c([0-9a-f]{16})$/', $sck, $m) ? $m[1] : (conti_email_ok($email) ? conti_id($email) : '');
+    if ($id === '') return 'conta sconosciuta';
+    $giorni = (int)$p['giorni'];
+    $f = fopen(conti_dir() . '/transazioni.json', 'c+');
+    if (!$f || !flock($f, LOCK_EX)) return 'lock';
+    $T = json_decode((string)stream_get_contents($f), true) ?: [];
+    $t = $T[$trans] ?? null;
+    $esito = 'nulla'; $u = null; $ric = null;
+    if ($stato === 'pagato' && !$t) {
+        $u = conti_modifica($id, function (array &$u) use ($giorni, $trans, $valore) {
+            $fino = max(time(), conti_pass_fino($u)) + $giorni * 86400;
+            $st = (array)($u['pass']['storia'] ?? []);
+            array_unshift($st, ['em' => gmdate('c'), 'giorni' => $giorni, 'euro' => $valore, 'trans' => $trans]);
+            $u['pass'] = ['fino' => gmdate('c', $fino), 'storia' => array_slice($st, 0, 20)];
+            return $u;
+        }, conti_email_ok($email) ? $email : null);
+        if ($u) {
+            $T[$trans] = ['id' => $id, 'tipo' => 'pass', 'giorni' => $giorni, 'euro' => $valore, 'stato' => 'accreditato', 'em' => gmdate('c')];
+            $esito = "pass +$giorni giorni";
+            $ric = 'pagato';
+        } else $esito = 'conta inesistente';
+    } elseif ($stato === 'rimborsato' && $t && $t['stato'] === 'accreditato') {
+        $g = (int)($t['giorni'] ?? $giorni);
+        $u = conti_modifica($t['id'], function (array &$u) use ($g) { $u['pass']['fino'] = gmdate('c', conti_pass_fino($u) - $g * 86400); return $u; });
+        $T[$trans]['stato'] = 'stornato'; $T[$trans]['stornato_em'] = gmdate('c');
+        $esito = 'pass stornato'; $ric = 'rimborso';
+    }
+    ftruncate($f, 0); rewind($f); fwrite($f, json_encode($T, JSON_UNESCAPED_SLASHES));
+    flock($f, LOCK_UN); fclose($f);
+    if (!$u) return $esito;
+    // @ escolhido no checkout (u.pass_conta): liga já, se ninguém confirmou esse @ com o código CASA (quem confirmar depois leva)
+    if ($ric === 'pagato' && empty($u['conta']) && !empty($u['pass_conta']) && empty($u['proprietario'])) {
+        $c = (string)$u['pass_conta'];
+        $idx = json_decode((string)@file_get_contents(conti_dir() . '/conte.json'), true) ?: [];
+        if (conti_tem_casa($c) && empty($idx[$c])) {
+            conti_assegna_conta($c, (string)$u['id']);
+            $u = conti_modifica((string)$u['id'], function (array &$u) use ($c) { $u['conta'] = $c; unset($u['pass_conta'], $u['attesa']); return $u; });
+            $esito .= " · @$c ligado";
+        }
+    }
+    conti_pass_indice_set((string)$u['id'], conti_pass_fino($u));
+    conti_pass_rigenera();
+    if (empty($u['proprietario'])) {
+        $fino = (new DateTime('@' . conti_pass_fino($u)))->setTimezone(new DateTimeZone('Europe/Rome'))->format('d/m/Y');
+        $corpo = $ric === 'pagato'
+            ? "Ciao!\n\nGrazie! Il tuo pass è attivo fino al $fino. 🎉\n\nCon il pass hai: 🚲 bici, 🛵 Vespa e 🚗 auto, la tua casa da arredare dentro (5 stanze, tutti i mobili) e da decorare fuori, villa e castello.\n\n"
+              . (!empty($u['conta']) ? "La tua casa: @{$u['conta']}\n\n" : "Entra nel tuo account con questa email e collega il tuo Instagram per arredare la tua casa.\n\n")
+              . "Entra qui: https://italiacasapercasa.com/#conto\n\nQuando il pass finisce, la tua casa torna normale sulla mappa ma tutto quello che hai arredato resta salvato: torna appena rinnovi.\n\nItalia Casa per Casa\nhttps://italiacasapercasa.com"
+            : "Ciao!\n\nIl pagamento del pass è stato rimborsato: abbiamo tolto $giorni giorni dal tuo pass.\n\nItalia Casa per Casa\nhttps://italiacasapercasa.com";
+        conti_smtp((string)$u['email'], $ric === 'pagato' ? "Pass attivo fino al $fino" : 'Rimborso del pass', $corpo);
+    }
+    return $esito;
 }
 
 // ---------- recargas da Hotmart (chamado por hotmart.php) ----------

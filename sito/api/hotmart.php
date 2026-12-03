@@ -25,6 +25,23 @@ $registro = [
 ];
 file_put_contents("$pasta/pagamenti.jsonl", json_encode($registro, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 
+// PASS (03/12): ofertas em crediti.json pass.offerte (ou produto com "pass" no nome); sck = c<id da conta>, senão pelo e-mail
+// Vem ANTES da recarga: os dois usam o mesmo sck c<id>.
+$offCod = (string)($compra['offer']['code'] ?? '');
+$cfgCred = json_decode((string)@file_get_contents(__DIR__ . '/../data/crediti.json'), true) ?: [];
+$ePass = preg_match('/\bpass\b/i', $registro['prodotto']) === 1;
+foreach ((array)($cfgCred['pass']['offerte'] ?? []) as $o) if ($offCod !== '' && (string)($o['offerta'] ?? '') === $offCod) $ePass = true;
+if ($ePass) {
+    require_once __DIR__ . '/_conti.php';
+    $st = in_array($evento, ['PURCHASE_APPROVED', 'PURCHASE_COMPLETE'], true) ? 'pagato' : (in_array($evento, ['PURCHASE_REFUNDED', 'PURCHASE_CHARGEBACK'], true) ? 'rimborsato' : '');
+    $esito = ($st !== '' && $registro['transazione'] !== '')
+        ? conti_pass_pagamento((string)($d['data']['buyer']['email'] ?? ''), $sck, $offCod, $registro['transazione'], $st, $registro['valore'])
+        : (string)$registro['valore'];   // carrinho abandonado, pendente etc.: só registra (funil)
+    file_put_contents(conti_dir() . '/pass.log', gmdate('c') . " $evento {$registro['transazione']} $offCod $esito\n", FILE_APPEND | LOCK_EX);
+    if ($st !== '' && defined('EMAIL_AVVISI') && EMAIL_AVVISI) @mail(EMAIL_AVVISI, ($st === 'pagato' ? 'PAGO Pass' : 'RIMBORSO Pass') . ": {$registro['valore']} {$registro['valuta']}", "Pass Italia: $evento $offCod\nEsito: $esito", 'From: ' . EMAIL_AVVISI);
+    http_response_code(200); echo 'ok'; exit;
+}
+
 // recarga de créditos 💰 (produtos "… crediti" na Hotmart; sck = c<id da conta>, senão acha a conta pelo e-mail do comprador)
 if (preg_match('/^c[0-9a-f]{16}$/', $sck) || stripos($registro['prodotto'], 'crediti') !== false) {
     require_once __DIR__ . '/_conti.php';

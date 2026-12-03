@@ -109,7 +109,7 @@ export class Missioni {
       <div class="ms-card"><span class="ms-ic">🗺️</span><div class="ms-tx"><b>Indovina del giorno</b><small>${s?.numero ? `#${s.numero} · ` : ''}3 indizi · 1 tentativo al giorno · +${REGOLE.punti.missione} punti se indovini</small></div>${btn}</div>
       <div class="ms-card"><span class="ms-ic">🏛️</span><div class="ms-tx"><b>Torre di Pisa <span class="ps-new">NUOVO</span></b><small>Impila i piani: supera i ${PISA_PIANI} della Torre vera e +${REGOLE.punti.missione} punti · la 1ª partita di oggi vale</small></div>${!this.conta ? '<button disabled>Gioca</button>'
         : s?.pisa?.fine ? `<button class="sec" data-ms="pisa">${s.pisa.piani >= PISA_PIANI ? '🏆' : '🧱'} ${s.pisa.piani} piani</button>` : `<button data-ms="pisa"${s?.avviso ? ' disabled' : ''}>▶ Gioca</button>`}</div>
-      <div class="ms-card"><span class="ms-ic">🧭</span><div class="ms-tx"><b>Caccia al tesoro</b><small>Passeggia nelle città con il tuo personaggio: ogni giorno un tesoro per città e uno davanti a ogni negozio. Crediti 💰 in regalo!</small></div><button data-ms="tesoro">🚶 Vai</button></div>
+      <div class="ms-card"><span class="ms-ic">🚶</span><div class="ms-tx"><b>Passeggia per l’Italia</b><small>Crea il tuo personaggio e cammina per le strade di qualsiasi città. Gratis, senza account!</small></div><button data-ms="tesoro">🚶 Vai</button></div>
       ${stato}${serie}
       <h3>🏆 Classifica della settimana</h3>
       <p class="nota">Chiude ${ora(fim) === '21:00' ? 'domenica alle 21' : `il ${new Date(fim).toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long' })}`} · top 3: ${premi} punti alla casa, il 1° diventa <b>Campione dei giochi</b> per una settimana.</p>
@@ -263,8 +263,7 @@ export class Missioni {
     if (d.ms === 'pisa_treno') return this.pisa.apri(true);
     if (d.ms === 'pisa_condividi') return this.pisa.condividi();
     if (d.ms === 'tesoro') {
-      const conto = this.ui.conto, mia = this.D.porConta.get(conto?.p?.conta) ?? this.D.porConta.get(this.conta);
-      if (!conto?.p) { this.ui.aviso('🧭 Entra nel tuo account (è gratis) per la caccia al tesoro.'); return conto?.apri(); }
+      const mia = this.D.porConta.get(this.ui.conto?.miaConta) ?? this.D.porConta.get(this.conta);   // passeggiata grátis, sem conta
       return this.ui.passeggio?.avvia(mia ? `casa:${mia.conta}` : `luogo:0`);
     }
     if (d.ms === 'copia') {
