@@ -400,6 +400,21 @@ export function geometriaEspecial(tipo) {
     const g = new THREE.RingGeometry(0.5, 0.62, 32); g.rotateX(-Math.PI / 2); b.add(g, '#E0473C', 0, 0.01, 0);
   } else if (tipo === 'stellaNatale') {
     b.esfera(0.075, 0, 1.02, 0, T.oro);
+  } else if (/^regali\d$/.test(tipo)) {
+    // "Regalo sotto l'albero": 1 a 3 pacotes na frente da casa (lote), com fita cruzada e laço
+    const P = [[0.3, 0.36, 0.13, '#E0473C', '#FFD23F'], [0.12, 0.4, 0.1, '#2E7FD1', '#FFFFFF'], [0.42, 0.22, 0.09, '#F2C230', '#E0473C']];
+    for (const [x, z, s, cor, fita] of P.slice(0, +tipo.slice(6))) {
+      b.caixa(s, s * 0.85, s, x, 0, z, cor);
+      b.caixa(s + 0.006, s * 0.85 + 0.004, s * 0.22, x, 0, z, fita);
+      b.caixa(s * 0.22, s * 0.85 + 0.004, s + 0.006, x, 0, z, fita);
+      b.esfera(s * 0.2, x, s * 0.9, z, fita);
+    }
+  } else if (tipo === 'maxischermo') {
+    // "Piazza degli sponsor": telão sobre dois pilares (a face com o sponsor é um plano à parte, MAXI)
+    const c = MAXI;
+    for (const x of [-c.w * 0.38, c.w * 0.38]) b.caixa(0.06, c.y + 0.02, 0.06, x, 0, c.z - 0.04, T.scuro);
+    b.caixa(c.w + 0.07, c.h + 0.07, 0.05, 0, c.y - 0.035, c.z - 0.01, '#20242E');
+    b.caixa(c.w * 0.5, 0.025, 0.1, 0, 0, c.z - 0.04, T.grigio);
   }
   return b.geometria();
 }
@@ -407,6 +422,7 @@ export function geometriaEspecial(tipo) {
 // placas de texto (em lotes): posição do centro da face, largura e altura
 export const PLACCA = { x: 0.2, y: 0.24, z: 0.3, w: 0.44, h: 0.25 };
 export const CARTELLONE = { y: 0.42, z: 0, w: 1.0, h: 0.48 };
+export const MAXI = { y: 0.5, z: 0, w: 1.3, h: 0.62 };
 // plano com UV para a face da placa, virado para +z, um pouco à frente da moldura
 export function geometriaFaccia(p, dz = 0.011) {
   const g = new THREE.PlaneGeometry(p.w, p.h);

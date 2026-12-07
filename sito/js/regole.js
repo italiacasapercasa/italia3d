@@ -70,6 +70,8 @@ export const REGOLE = {
   cartellone_da: 15,           // cidades com pelo menos estas casas mostram um outdoor "LA TUA PUBBLICITÀ QUI"
   // Natal na piazza (mês-dia, hora de Roma): árvore e luminárias
   natale: { da: '11-27', a: '01-06' },
+  // 07/12: "Regalo sotto l'albero": quem comenta marcando um amigo deixa um presente 3D na casa dele (só visual, sem pontos)
+  regali: { da: '2026-12-07T12:00:00Z', a: '2027-01-06T23:00:00Z', max: 12 },
   halloween: { da: '10-27', a: '10-31' },
 };
 

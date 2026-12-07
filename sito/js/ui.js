@@ -141,9 +141,13 @@ export class UI {
     // patrocínios de Natal (data/natale.json): o dia do Avvento e o sponsor oficial
     const nat = D.natale ?? {}, oggiRoma = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
     const avv = D.commerci.find(cm => cm.id === nat.avvento?.[oggiRoma]);
-    if (avv && nataleAttivo()) add('chip-avvento', `🎁 <b>Avvento ${Number(oggiRoma.slice(8))}/${Number(oggiRoma.slice(5, 7))}</b>: oggi è offerto da <b>${esc(avv.nome)}</b> · ${esc(avv.luogo.nome)} · tesoro ×${nat.bonus ?? 2}`, () => this.commercio(avv));
+    if (avv && nataleAttivo()) add('chip-avvento', `🎁 <b>Avvento ${Number(oggiRoma.slice(8))}/${Number(oggiRoma.slice(5, 7))}</b>: oggi è offerto da <b>${esc(avv.nome)}</b> · ${esc(avv.luogo.nome)}`, () => this.commercio(avv));   // 05/12: sem "tesoro ×2" (tesouros saíram em 03/12)
     const spo = D.commerci.find(cm => cm.id === nat.sponsor?.id);
     if (spo && nataleAttivo()) add('chip-sponsor', `🎄 Il Natale sulla mappa è offerto da <b>${esc(spo.nome)}</b>`, () => this.commercio(spo));
+    // 07/12: albero più alto d'Italia + "Regalo sotto l'albero" + Sponsor del mese
+    if (nataleAttivo() && D.alberi?.[0]) add('chip-albero', `🎄 L’albero più alto d’Italia: <b>${esc(D.alberi[0].nome)}</b> · commenta e fai crescere il tuo`, () => this.luogo(D.alberi[0]));
+    if (this.regaliAttivi()) add('chip-regali', `🎁 <b>Tagga un amico</b>: gli lasci un regalo sotto casa`, () => this.regaliInfo());
+    if (D.sponsor?.length) add('chip-sponsor-mese', `👑 Sponsor del mese: <b>${esc(D.sponsor.map(s => s.nome).join(' · '))}</b>`, () => this.sponsor());
     this.doppio = (D.snap.doppi ?? []).find(d => agora >= Date.parse(d.da) && agora < Date.parse(d.a)) ?? null;
     if (this.doppio) add('chip-doppi', `⚡ <b>Punti doppi</b> ${this.doppio.tipi.includes('storia') ? 'nelle storie ' : ''}fino alle ${ora(Date.parse(this.doppio.a))}`, () => this.comeFunziona());
     this.speciale = (D.snap.speciali ?? []).find(s => agora >= Date.parse(s.da) && agora < Date.parse(s.a)) ?? null;
@@ -311,6 +315,7 @@ export class UI {
         ${this.decori?.badge(c) ?? ''}${this.missioni?.badge(c) ?? ''}
       </div>
       ${this.cartaCasa(c)}
+      ${this.cartaRegali(c)}
       ${this.cartaPasseggia(`casa:${c.conta}`, `Cammina per ${l.nome} partendo da questa casa`)}
       <div class="cresce">
         <div class="cresce-topo"><b>La tua casa · livello ${c.livello + 1} di ${niv.length}</b><span>${esc(niv[c.livello].nome)}</span></div>
@@ -359,6 +364,36 @@ export class UI {
     }
     return it.ha(c.conta) ? `<div class="ms-card in-card"><span class="ms-ic">👀</span><div class="ms-tx"><b>Guarda dentro</b><small>La casa di @${k} è arredata</small></div><button data-interni="vedi:${k}">Entra</button></div>` : '';
   }
+  // ---------- Natale 07/12: "Regalo sotto l'albero" e Sponsor del mese ----------
+  regaliAttivi() { const r = REGOLE.regali, t = Date.now(); return !!r && nataleAttivo() && t >= Date.parse(r.da) - 864e5 && t < Date.parse(r.a); }
+  cartaRegali(c) {
+    if (!this.regaliAttivi()) return '';
+    const rg = c.regali, da = rg ? rg.da.slice(0, 6).map(x => `<a data-casa="${esc(x)}">@${esc(x)}</a>`).join(', ') + (rg.n > 6 ? ` e altri ${num(rg.n - 6)}` : '') : '';
+    return rg
+      ? `<div class="ms-card in-card"><span class="ms-ic">🎁</span><div class="ms-tx"><b>${num(rg.n)} ${rg.n === 1 ? 'regalo' : 'regali'} sotto l’albero</b><small>da ${da}</small></div></div>`
+      : `<div class="ms-card in-card"><span class="ms-ic">🎁</span><div class="ms-tx"><b>Ancora nessun regalo qui</b><small>Tagga @${esc(c.conta)} in un commento su @${PERFIL}: il tuo regalo appare davanti a questa casa.</small></div></div>`;
+  }
+  regaliInfo() {
+    this.abrir(`
+      <h2>🎁 Regalo sotto l’albero</h2>
+      <div class="carta meta"><b>Tagga un amico in un commento su @${PERFIL}.</b><small>Davanti alla sua casa compare un pacco regalo 3D con il tuo nome. Più amici ti taggano, più regali trovi sotto casa (fino a 3 pacchi sulla mappa, tutti i nomi nella scheda della casa).</small></div>
+      <p class="nota">Se il tuo amico non ha ancora una casa, il regalo lo aspetta: appare quando commenta la sua città. Fino al 6 gennaio.</p>`);
+  }
+  sponsor(l) {
+    const sps = this.D.sponsor ?? [];
+    if (sps.length) {
+      const sp = this.citta.sponsorAtual ?? sps[0];
+      if (sp.commercio) return this.commercio(sp.commercio);
+      return this.abrir(`<h2>👑 ${esc(sp.nome)}</h2><div class="sub">Sponsor del mese di Italia Casa per Casa</div>
+        ${sp.logo ? `<img class="logo-commercio" src="${esc(sp.logo)}" alt="">` : ''}${sp.testo ? `<p class="intro">${esc(sp.testo)}</p>` : ''}
+        ${sp.link ? `<div class="bottoni"><a class="botao" href="${esc(sp.link)}" target="_blank" rel="noopener">Visita ${esc(sp.nome)}</a></div>` : ''}`);
+    }
+    this.abrir(`
+      <h2>👑 Sponsor del mese</h2>
+      <div class="sub">${l ? `Maxischermo della piazza di ${esc(l.nome)} · ` : ''}libero</div>
+      <div class="carta meta"><b>Il tuo negozio sul maxischermo di tutte le piazze d’Italia.</b><small>Per un mese: maxischermo in ogni città della mappa, un reel sul nostro profilo, storie, il tuo link nella nostra bio e un’evidenza per sempre.</small></div>
+      <div class="bottoni"><a class="botao" href="https://ig.me/m/${PERFIL}" target="_blank" rel="noopener">📩 Scrivici «PUBBLICITÀ» in Direct</a></div>`);
+  }
   // cartão "🚶 Passeggia" (passeggio.js); grátis, sem conta
   cartaPasseggia(alvo, txt) {
     if (!this.passeggio) return '';
@@ -392,6 +427,7 @@ export class UI {
     this.abrir(`
       <h2>⚑ ${esc(l.nome)}</h2>
       <div class="sub"><span data-regione="${l.regione.cod}" class="link">${esc(l.regione.nome)}</span> · ${num(l.case)} ${l.case === 1 ? 'casa' : 'case'} · ${num(l.comune.pop)} abitanti</div>
+      ${nataleAttivo() ? `<div class="ms-card in-card"><span class="ms-ic">🎄</span><div class="ms-tx"><b>${l.posAlbero ? `L’albero di ${esc(l.nome)}: n. ${num(l.posAlbero)} in Italia` : `L’albero di ${esc(l.nome)} è ancora spento`}</b><small>${l.posAlbero ? `${punti(l.sett)} questa settimana. ` : ''}Ogni commento da ${esc(l.nome)} lo fa crescere${l.posAlbero === 1 ? ': oggi è il più alto d’Italia! 👑' : '.'}</small></div></div>` : ''}
       ${this.cartaPasseggia(`luogo:${l.id}`, `Cammina per le strade di ${l.nome}, tra case e negozi`)}
       <div class="carta fond" data-casa="${esc(l.fondatore)}">★ <b>Fondatore/Fondatrice: @${esc(l.fondatore)}</b><small>la prima casa di ${esc(l.nome)}, il ${dataBreve(l.fondatore_ts)} · per sempre</small></div>
       <h3>Governo di ${esc(l.nome)}</h3>

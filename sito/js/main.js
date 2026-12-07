@@ -2,6 +2,7 @@
 import { carregar } from './dati.js';
 import { Mappa } from './mappa.js';
 import { Citta } from './citta.js';
+import { AlberiItalia } from './alberi.js';
 import { criarPunti, criarPuntiCase } from './punti.js';
 import { Etichette } from './etichette.js';
 import { UI } from './ui.js';
@@ -34,6 +35,7 @@ async function iniciar() {
   const mappa = new Mappa(document.getElementById('mappa'), D.geo, D.rilievo, D.imagem);
   window.__fase = 'mappa';
   const citta = new Citta(mappa, D);
+  new AlberiItalia(mappa, D);   // Natal: árvores gigantes das cidades que mais comentaram na semana
   if (!DEMO) osservaNegozi(mappa, D);   // contagem anônima por loja (retorno para o lojista)
   criarPuntiCase(mappa, D);
   mappa.punti = criarPunti(mappa, D);
@@ -68,6 +70,7 @@ async function iniciar() {
       if (alvo?.tipo === 'luogo') return ui.luogo(alvo.luogo, false);
       if (alvo?.tipo === 'lotto') return ui.lotto(alvo);
       if (alvo?.tipo === 'pubblicita') return ui.pubblicita(alvo.luogo);
+      if (alvo?.tipo === 'sponsor') return ui.sponsor(alvo.luogo);
       if (alvo?.tipo === 'commercio') return ui.commercio(alvo.commercio);
     } else {
       // clique perto de uma bolinha: abre a cidade

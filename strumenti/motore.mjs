@@ -43,6 +43,8 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
   const speciali = eventi.speciali ?? [];
   const specialeDi = ts => speciali.find(s => ts >= s.da && ts < s.a) ?? null;
   const reclute = new Map();   // regra do dia → Map(conta → amigos que entraram na janela), para o ranking do site
+  // "Regalo sotto l'albero" (REGOLE.regali): amigo marcado → Set de quem deixou o presente (só visual, não mexe em pontos)
+  const RG = R.regali, rgDa = RG ? Date.parse(RG.da) : Infinity, rgA = RG ? Date.parse(RG.a) : -Infinity, regali = new Map();
 
   const contas = new Map(), luoghi = new Map(), postEst = new Map(), votos = new Set(), eventos = [];
   const cont = { commenti: 0, validi: 0, pendenti: 0, rifiutati: 0, storie: 0 };
@@ -125,6 +127,7 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
       for (const t0 of c.tags ?? []) {
         const t = t0.toLowerCase();
         if (t === a.conta) continue;
+        if (c.ts >= rgDa && c.ts < rgA && !a.bloc) { const s2 = regali.get(t) ?? regali.set(t, new Set()).get(t); s2.delete(a.conta); s2.add(a.conta); }
         // o limite vale só para os +3 do tag: o amigo que entra depois conta como recruta mesmo além do 10º tag
         const alvo = conta(t);
         const semCasa = !alvo.casa;
@@ -318,6 +321,9 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
     })),
     cariche,
     derby,
+    // { conta: [quantos, [últimos que deixaram presente]] } só de casas visíveis
+    regali: Object.fromEntries([...regali].filter(([k]) => { const x = contas.get(k); return x?.casa && !x.bloc; })
+      .map(([k, s]) => { const quem = [...s].filter(q => !contas.get(q)?.bloc); return [k, [quem.length, quem.slice(-RG.max).reverse()]]; }).filter(([, v]) => v[0] > 0)),
     missioni,
     eventi: eventos.filter(e => e.ts <= agora).sort((a, b) => b.ts - a.ts).slice(0, 40).map(e => ({ ...e, ts: new Date(e.ts).toISOString() })),
   };

@@ -1,10 +1,10 @@
 // Cidades 3D: quadras em espiral ao redor da piazza, casas por nível e prédios especiais.
 // Só as cidades perto da câmera entram nos InstancedMesh (atualizado quando a câmera anda).
 import * as THREE from 'three';
-import { geometriaCasa, geometriaEspecial, ALTURA_NIVEL, Construtor, PLACCA, CARTELLONE, geometriaFaccia, geometriaLuminaria, stileRegione, geometriaFinestre, geometriaLampione, geometriaLuceLampione, geometriaZucca, geometriaZuccaLuce } from './modelli.js';
+import { geometriaCasa, geometriaEspecial, ALTURA_NIVEL, Construtor, PLACCA, CARTELLONE, MAXI, geometriaFaccia, geometriaLuminaria, stileRegione, geometriaFinestre, geometriaLampione, geometriaLuceLampione, geometriaZucca, geometriaZuccaLuce } from './modelli.js';
 import { REGOLE, nataleAttivo, halloweenAttivo } from './regole.js';
 import { conNeve, Nevicata } from './neve.js';
-import { texturaVendita, texturaLavori, texturaPubblicita, texturaCartellone, carregarImagem, fontePronta } from './insegne.js';
+import { texturaVendita, texturaLavori, texturaPubblicita, texturaCartellone, texturaSponsor, carregarImagem, fontePronta } from './insegne.js';
 import { creaNegozio3D } from './negozio3d.js';
 import { sogliaDi, slotDi } from './traguardi.js';
 
@@ -202,7 +202,22 @@ export class Citta {
         lumPali: add('lumPali', lum.postes),
         lumLuci: add('lumLuci', lum.luci, brilho),
       });
+      for (const n of [1, 2, 3]) this.camadas[`regali${n}`] = add(`regali${n}`, geometriaEspecial(`regali${n}`));
     }
+    // "Piazza degli sponsor": telão em toda piazza com o Sponsor del mese (vários = rodízio de 8 s); sem sponsor = convite
+    const matMaxi = new THREE.MeshBasicMaterial({ map: texturaSponsor(null, null) });
+    this.camadas.maxi = add('maxi', geometriaEspecial('maxischermo'));
+    this.camadas.maxiF = add('maxiF', geometriaFaccia(MAXI, 0.02), matMaxi);
+    const sps = D.sponsor ?? [];
+    this.sponsorAtual = sps[0] ?? null;
+    const pintarMaxi = async k => {
+      const sp = sps[k % sps.length] ?? null, logo = sp?.logo ? await carregarImagem(sp.logo) : null;
+      await fontePronta;
+      matMaxi.map.dispose(); matMaxi.map = texturaSponsor(sp, logo); matMaxi.needsUpdate = true;
+      this.sponsorAtual = sp; mappa.sujo = true;
+    };
+    pintarMaxi(0);
+    if (sps.length > 1) { let k = 0; setInterval(() => pintarMaxi(++k), 8000); }
     for (const t of ALBERI) this.camadas[`alb_${t}`] = add(`alb_${t}`, geometriaEspecial(t));
     // anel de destaque da casa selecionada
     this.anello = new THREE.Mesh(geometriaEspecial('anello'), brilho);
@@ -276,6 +291,8 @@ export class Citta {
       const esp = (t) => push(t, matriz(cx, hc + 0.001, cz, 0, LOTE));
       if (p === 'piazza') {
         esp(l.case >= sogliaDi('fontana') ? 'fontana' : 'piazza'); push('bandiera', matriz(cx + 1.45 * LOTE, hc + 0.001, cz + 0.55 * LOTE, 0, LOTE));
+        const mx = matriz(cx, hc + 0.001, cz - 1.08 * LOTE, 0, LOTE); push('maxi', mx); push('maxiF', mx);
+        c.alvos.push({ tipo: 'sponsor', x: cx, z: cz - 1.08 * LOTE, y: hc, h: 1.15, r: 0.7, luogo: l });
         if (this.halloween) { const mz = matriz(cx, hc + 0.001, cz, 0, LOTE); push('zuccaP', mz); push('zuccaPL', mz); }
       }
       else if (p === 'chiesa') esp(l.case >= sogliaDi('chiesa') ? 'chiesa' : 'parco');
@@ -284,7 +301,13 @@ export class Citta {
       else if (p === 'stadio') esp(l.case >= sogliaDi('stadio') ? 'stadio' : 'parco');
       // Natal: árvore na piazza; luminárias nas ruas da piazza e das quadras em volta
       if (this.natale) {
-        if (p === 'piazza') { push('albero', matriz(cx - LOTE, hc + 0.001, cz, 0, LOTE)); push('stella', matriz(cx - LOTE, hc + 0.001, cz, 0, LOTE)); }
+        // "L'albero della tua città": cresce com os pontos da semana da cidade (l.albero 0..1, a 1ª d'Italia = 1)
+        if (p === 'piazza') {
+          // escala uniforme (esticar só a altura deixava a árvore toda branca de neve); maior = mais para o canto
+          const k = l.albero ?? 0, s = LOTE * (1 + 1.4 * k), ax = cx - LOTE * (1 + 0.55 * k);
+          push('albero', matriz(ax, hc + 0.001, cz, 0, s));
+          push('stella', matriz(ax, hc + 0.001, cz, 0, s));
+        }
         if (r <= 8) {
           for (const s of [-1, 1]) for (const k of ['lumPali', 'lumLuci']) push(k, matriz(cx + s * QW / 4, hc + 0.0009, cz - QH / 2, Math.PI / 2, LOTE));
           for (const k of ['lumPali', 'lumLuci']) push(k, matriz(cx - QW / 2, hc + 0.0009, cz, 0, LOTE));
@@ -300,6 +323,7 @@ export class Citta {
       if (!this.nascoste.has(casa.conta)) push(`c${casa.livello}_${variante(casa.conta)}_${stile}`, m);   // decorada: desenhada por decori.js
       push(`f${casa.livello}_${stile}`, m);
       if (this.halloween) { push('zucca', m); push('zuccaL', m); }
+      if (this.natale && casa.regali) push(`regali${Math.min(3, casa.regali.n)}`, m);   // "Regalo sotto l'albero"
       c.casas.push(ci);
     }
     // lotes livres depois da última casa (só desenho) e o outdoor à venda

@@ -25,7 +25,7 @@ const imagem = (src, t = 1) => new Promise((ok, erro) => {
 
 export async function carregar(versao, demo = false) {
   const v = `?v=${versao}`;
-  const [geo, comuniJ, snap, ril, img, natale] = await Promise.all([
+  const [geo, comuniJ, snap, ril, img, natale, sponsorJ] = await Promise.all([
     baixar(`data/geo.json${v}`, 'json', 'geo'),
     baixar(`data/comuni.json${v}`, 'json', 'comuni'),
     // ?demo=1: dados fictícios (nomes com hífen, que não existem no Instagram)
@@ -34,6 +34,8 @@ export async function carregar(versao, demo = false) {
     imagem(`data/terreno.png${v}`),
     // patrocínios de Natal (opcional): { sponsor: {id}, negozi: [id], avvento: {"AAAA-MM-DD": id}, bonus }
     fetch(`data/natale.json?t=${Date.now()}`).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+    // Sponsor del mese (opcional): { lista: [{ id?, nome, testo?, colore?, logo?, link? }] } → maxischermo nas piazze
+    fetch(`data/sponsor.json?t=${Date.now()}`).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
 
   const regioni = geo.regioni.map(r => ({ ...r, case: 0, luoghi: 0, carica: snap.cariche.regioni[r.cod] }));
@@ -53,9 +55,17 @@ export async function carregar(versao, demo = false) {
   const casas = snap.case.map(([conta, li, lote, ts, tot, sett, fiamme, fonti, serie], i) => {
     const casa = { i, conta, luogo: li, lote, ts: ts * 1000, tot, sett, fiamme, fonti, serie: serie ?? 0, livello: livelloDi(tot), carica: null };
     luoghi[li].casas.push(i);
+    luoghi[li].sett = (luoghi[li].sett ?? 0) + (sett || 0);
+    const rg = snap.regali?.[conta];
+    if (rg) casa.regali = { n: rg[0], da: rg[1] };
     return casa;
   });
   const porConta = new Map(casas.map(c => [c.conta, c]));
+  // "L'albero della tua città": posição da cidade pelos pontos da semana (a 1ª tem a árvore mais alta d'Italia)
+  const alberi = luoghi.filter(l => l.sett > 0).sort((a, b) => b.sett - a.sett || b.case - a.case);
+  alberi.forEach((l, i) => { l.posAlbero = i + 1; });
+  const maxSett = alberi[0]?.sett ?? 1;
+  for (const l of luoghi) l.albero = l.sett > 0 ? Math.sqrt(l.sett / maxSett) : 0;   // 0..1
 
   // comércios e outdoors aprovados, no lote que o motor reservou
   const natNeg = new Set(natale.negozi ?? []), natAvv = new Set(Object.values(natale.avvento ?? {}));
@@ -82,5 +92,7 @@ export async function carregar(versao, demo = false) {
   const ranking = [...casas].sort((a, b) => b.sett - a.sett || a.ts - b.ts);
   ranking.forEach((c, i) => { c.pos = i + 1; });
 
-  return { geo, snap, regioni, regPorCod, comuni, comunePorIstat, luoghi, casas, porConta, ranking, commerci, natale, rilievo: new Uint16Array(ril), imagem: img };
+  // sponsor do mês: pode apontar para um comércio do mapa (id) ou trazer nome/logo próprios
+  const sponsor = (sponsorJ.lista ?? []).map(s => { const cm = s.id && commerci.find(c => c.id === s.id); return { ...(cm ? { nome: cm.nome, colore: cm.colore, logo: cm.logo, commercio: cm } : {}), ...s }; }).filter(s => s.nome);
+  return { geo, snap, regioni, regPorCod, comuni, comunePorIstat, luoghi, casas, porConta, ranking, commerci, natale, sponsor, alberi, rilievo: new Uint16Array(ril), imagem: img };
 }

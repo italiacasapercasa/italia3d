@@ -95,6 +95,26 @@ export const texturaCartellone = (titolo, sotto, cor, logo) => textura(1024, 492
   if (sotto) linha(g, sotto, cx, h * 0.68, larg, 54, 800);
 });
 
+// "Piazza degli sponsor": telão da piazza. Sem sponsor = convite para virar o Sponsor del mese
+export const texturaSponsor = (sp, logo) => textura(1024, 488, (g, w, h) => {
+  g.fillStyle = '#0E1220'; g.beginPath(); g.roundRect(0, 0, w, h, 20); g.fill();
+  g.fillStyle = '#FFC93C'; g.beginPath(); g.roundRect(14, 14, w - 28, 84, 12); g.fill();
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  linha(g, '👑 SPONSOR DEL MESE', w / 2, 58, w - 80, 56);
+  if (!sp) {
+    g.fillStyle = '#FFFFFF'; linha(g, 'IL TUO NEGOZIO', w / 2, h * 0.42, w - 80, 104);
+    g.fillStyle = '#FFC93C'; linha(g, 'IN TUTTE LE PIAZZE', w / 2, h * 0.64, w - 80, 74);
+    g.fillStyle = '#9CD3FF'; linha(g, 'scrivici PUBBLICITÀ in Direct', w / 2, h * 0.86, w - 120, 46, 800);
+    return;
+  }
+  g.fillStyle = sp.colore ?? '#E0473C'; g.beginPath(); g.roundRect(14, 112, w - 28, h - 126, 12); g.fill();
+  const off = desenharLogo(g, logo, 44, 112 + (h - 126 - 250) / 2, 250);
+  const cx = (w + off) / 2, larg = w - 110 - off;
+  g.fillStyle = contraste(sp.colore ?? '#E0473C');
+  linha(g, sp.nome, cx, sp.testo ? h * 0.5 : h * 0.62, larg, 118);
+  if (sp.testo) linha(g, sp.testo, cx, h * 0.76, larg, 50, 800);
+});
+
 // letreiro neon: fundo escuro e o nome brilhando na cor da marca
 export const texturaNeon = (nome, cor) => textura(1024, 232, (g, w, h) => {
   g.fillStyle = '#14161F'; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill();
