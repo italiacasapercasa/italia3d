@@ -15,6 +15,7 @@ import { Passeggio } from './passeggio.js';
 import { Interni } from './interni.js';
 import { intro } from './intro.js';
 import { osservaNegozi } from './statnegozi.js';
+import { Passanti } from './passanti.js';
 
 const VERSAO = document.querySelector('meta[name="versione"]')?.content ?? 'dev';
 const DEMO = new URLSearchParams(location.search).has('demo');   // ?demo=1: mapa de demonstração
@@ -36,6 +37,7 @@ async function iniciar() {
   window.__fase = 'mappa';
   const citta = new Citta(mappa, D);
   new AlberiItalia(mappa, D);   // Natal: árvores gigantes das cidades que mais comentaram na semana
+  new Passanti(D, mappa, citta);   // gente andando nas calçadas da cidade vista de perto (na frente das lojas)
   if (!DEMO) osservaNegozi(mappa, D);   // contagem anônima por loja (retorno para o lojista)
   criarPuntiCase(mappa, D);
   mappa.punti = criarPunti(mappa, D);
@@ -90,6 +92,11 @@ async function iniciar() {
   if (qs.get('casa')) ui.casa(D.porConta.get(qs.get('casa')));
   if (qs.get('luogo')) { const c = D.comuni.find(c => c.nome === qs.get('luogo')); if (c) ui.comuneVuoto(c); }
   if (qs.get('storia')) ui.storiaCasa(D.porConta.get(qs.get('storia')));
+  if (qs.get('prova') && !DEMO) ui.provaDaUrl(qs);
+  if (qs.get('negozio')) {   // link da loja (botão 🔗 / story do lojista): voa até a fachada e abre o cartão
+    const cm = D.commerci.find(x => x.id === qs.get('negozio'));
+    if (cm) { const p = citta.posCommercio(cm); ui.focar(p.x, p.z, cm.prodotto === 'cartellone' ? 0.34 : 0.27, (cm.rot ?? 0) + 0.45, 0.12); ui.commercio(cm); }
+  }   // «Prova il tuo negozio»: loja de mentira só neste navegador
   window.__italia = { D, mappa, citta, ui, festa, decori };
   if (qs.has('debug')) {
     const v = document.getElementById('versione');

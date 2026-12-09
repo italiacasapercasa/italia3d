@@ -3,13 +3,14 @@ import { REGOLE, NOMI_CARICHE, DESCR_CARICHE, FONTI, COME_GUADAGNARE, num, punti
 import { contaNegozio } from './statnegozi.js';
 import { iconaLivello } from './icone.js';
 import { Fotografo } from './foto.js';
-import { immagineCasa, immagineFondazione, immagineCitta, PERFIL } from './storie.js';
-import { tipoDi, linkWhatsapp } from './commerci.js';
+import { immagineCasa, immagineFondazione, immagineCitta, immagineNegozio, PERFIL } from './storie.js';
+import { tipoDi, linkWhatsapp, TIPI, pianoDi, euro } from './commerci.js';
 import { raggiunti, prossimo, inaugurazioni, sogliaDi } from './traguardi.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9._ ']/g, '').trim();
+const COLORI_PROVA = ['#E0473C', '#F28C28', '#FFC93C', '#3E8E4E', '#1F9E89', '#2F7DD1', '#6C4FD3', '#D94F8A', '#7A4B2A', '#152033'];   // as mesmas do negozio.html
 const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem storage */ } };
 
@@ -37,8 +38,8 @@ export class UI {
   }
 
   // voa deixando o ponto fora da área coberta pelo painel
-  focar(x, z, dist, az) {
-    const k = innerWidth >= 900 ? [-0.32, 0] : [0, 0.13];   // [lateral, para a câmera]
+  focar(x, z, dist, az, kCel = 0.13) {
+    const k = innerWidth >= 900 ? [-0.32, 0] : [0, kCel];   // [lateral, para a câmera]
     const dx = Math.cos(az) * k[0] * dist + Math.sin(az) * k[1] * dist;
     const dz = -Math.sin(az) * k[0] * dist + Math.cos(az) * k[1] * dist;
     this.mappa.voar({ x: x + dx, z: z + dz, dist, az });
@@ -78,7 +79,7 @@ export class UI {
       else if (d.luogo) this.luogo(this.D.luoghi[+d.luogo]);
       else if (d.regione) this.regione(this.D.regPorCod.get(d.regione));
       else if (d.comune) this.comuneVuoto(this.D.comunePorIstat.get(d.comune));
-      else if (d.commercio) { const cm = this.D.commerci.find(x => x.id === d.commercio); if (cm) { const p = this.citta.posCommercio?.(cm); if (p) this.focar(p.x, p.z, 0.4, 0.6); this.commercio(cm); } }
+      else if (d.commercio) { const cm = this.D.commerci.find(x => x.id === d.commercio); if (cm) { const p = this.citta.posCommercio?.(cm); if (p) this.focar(p.x, p.z, cm.prodotto === 'cartellone' ? 0.34 : 0.27, (cm.rot ?? 0) + 0.45, 0.12); this.commercio(cm); } }
       else if ('minha' in d) this.definirMinha(d.minha);
       else if (d.storia) this.storiaCasa(this.D.porConta.get(d.storia));
       else if (d.atto) this.attoFondazione(this.D.luoghi[+d.atto]);
@@ -90,6 +91,7 @@ export class UI {
       else if (d.passeggia) this.passeggio?.avvia(d.passeggia);
       else if (d.interni) { const [a, conta] = [d.interni.slice(0, d.interni.indexOf(':')), d.interni.slice(d.interni.indexOf(':') + 1)]; if (a === 'compra') this.interni?.compraCasa(conta); else this.interni?.apri(conta); }
       else if (d.decora) this.decori?.apri(d.decora, d.modo);
+      else if (d.prova) this.provaAzione(t);
       else if (d.ir) this.rota(d.ir);
     });
   }
@@ -475,7 +477,8 @@ export class UI {
       <h3>🏪 Attività a ${esc(l.nome)}</h3>
       ${lista.length ? `<ol class="ranking citta">${lista.map(cm => { const [, e, t] = tipoDi(cm.tipo); return `<li data-commercio="${esc(cm.id)}"><span class="pos">${e}</span><span class="quem"><b>${esc(cm.nome)}</b><small>${esc(t)}${cm.prodotto === 'cartellone' ? ' · cartellone' : ''}</small></span></li>`; }).join('')}</ol>` : ''}
       <div class="carta meta"><b>${lista.length ? 'Vuoi esserci anche tu?' : `Ancora nessuna attività a ${esc(l.nome)}: la prima si vede di più!`}</b><small>Un negozio in 3D con il tuo nome, il tuo logo e il tuo WhatsApp, qui in città. Lo vede chi cerca la sua casa a ${esc(l.nome)}.</small>
-      <div class="bottoni"><a class="botao" href="negozio.html?citta=${l.comune.istat}">🏪 Il tuo negozio a ${esc(l.nome)}</a><a class="botao sec" href="negozio.html?prodotto=cartellone&citta=${l.comune.istat}">📣 Cartellone</a></div></div>`;
+      <div class="bottoni"><a class="botao" href="negozio.html?citta=${l.comune.istat}">🏪 Il tuo negozio a ${esc(l.nome)}</a><a class="botao sec" href="negozio.html?prodotto=cartellone&citta=${l.comune.istat}">📣 Cartellone</a></div></div>
+      ${this.cartaProva(l)}`;
   }
   comuneVuoto(c) {
     if (!c) return;
@@ -503,7 +506,13 @@ export class UI {
       <h3>Invito pronto da mandare</h3>
       <textarea class="convite" readonly rows="4">${esc(this.convite(l))}</textarea>
       <div class="bottoni"><button data-copia>📋 Copia l’invito</button><button class="sec" data-luogo="${l.id}">vedi ${esc(l.nome)}</button></div>
+      ${this.cartaProva(l)}
       <p class="nota">I lotti liberi sono solo un disegno: non contano come case e non hanno un proprietario finché qualcuno non commenta.</p>`);
+  }
+  // convite "veja a sua loja aqui" (lote livre, outdoor livre, lista de atividades da cidade)
+  cartaProva(l, prodotto = 'negozio') {
+    const c = prodotto === 'cartellone';
+    return `<div class="ms-card prova-card"><span class="ms-ic">${c ? '📣' : '🏪'}</span><div class="ms-tx"><b>Hai un’attività? <span class="ps-new">PROVA GRATIS</span></b><small>Guarda subito ${c ? 'il tuo cartellone' : 'il tuo negozio'} in 3D qui a ${esc(l.nome)}, con il tuo nome.</small></div><button data-prova="form:${l.id}:${prodotto}">👀 Prova</button></div>`;
   }
   copiarConvite(botao) {
     const ta = this.conteudo.querySelector('textarea.convite');
@@ -518,10 +527,132 @@ export class UI {
       <div class="sub">${esc(l.regione.nome)} · ${num(l.case)} case · cartellone libero</div>
       <div class="carta meta"><b>Il tuo marchio qui, in 3D.</b><small>Questo cartellone lo vede chi cerca la sua casa a ${esc(l.nome)} e dintorni. Metti il tuo nome, un messaggio e il tuo logo: con un tocco i clienti ti scrivono su WhatsApp.</small></div>
       <div class="bottoni"><a class="botao" href="negozio.html?prodotto=cartellone&citta=${l.comune.istat}">Prenota il cartellone</a><a class="botao sec" href="negozio.html?citta=${l.comune.istat}">🏪 Un negozio in città</a></div>
+      ${this.cartaProva(l, 'cartellone')}
       <p class="nota">Ogni attività viene controllata prima di andare sulla mappa.</p>`);
   }
+
+  // ---------- «Prova il tuo negozio»: prévia só neste navegador (não vai ao servidor, não conta visita) ----------
+  // a loja de mentira ocupa o 1º lote livre da cidade (como a próxima loja aprovada); os lotes livres andam uma casa
+  provaForm(l, prodotto = 'negozio', pre = {}) {
+    if (!l) return;
+    const c = prodotto === 'cartellone', tipo0 = pre.tipo ?? 'pizzeria', cor0 = pre.colore ?? COLORI_PROVA[0];
+    this.abrir(`
+      <div class="tag-luogo" data-luogo="${l.id}">📍 ${esc(l.nome)} · ${esc(l.regione.nome)}</div>
+      <h2>👀 ${c ? 'Il tuo cartellone' : 'Il tuo negozio'} a ${esc(l.nome)}</h2>
+      <div class="sub">Anteprima gratis · la vedi solo tu</div>
+      <form class="prova-form">
+        <label>Nome dell’attività<input name="nome" maxlength="40" autocomplete="organization" value="${esc(pre.nome ?? '')}" placeholder="es. Pizzeria Da Mario"></label>
+        ${c ? `<label>Messaggio sul cartellone<input name="testo" maxlength="60" value="${esc(pre.testo ?? '')}" placeholder="es. La pizza più buona della città"></label>` : ''}
+        <label>Che attività è?<select name="tipo">${TIPI.map(([k, e, n]) => `<option value="${k}"${k === tipo0 ? ' selected' : ''}>${e} ${esc(n)}</option>`).join('')}</select></label>
+        <div class="prova-colori">${COLORI_PROVA.map(x => `<label style="background:${x}"><input type="radio" name="colore" value="${x}"${x === cor0 ? ' checked' : ''}></label>`).join('')}</div>
+        <span class="errore" data-e="nome"></span>
+        <div class="bottoni"><button type="submit">👀 Mostramelo sulla mappa</button></div>
+      </form>
+      <p class="nota">Non serve nessun dato personale: l’anteprima resta su questo telefono.</p>`);
+    const f = this.conteudo.querySelector('.prova-form');
+    f.onsubmit = e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f)), nome = (d.nome ?? '').trim();
+      if (nome.length < 2) { f.querySelector('[data-e=nome]').textContent = 'Scrivi il nome della tua attività.'; f.nome.focus(); return; }
+      this.prova({ luogo: l, prodotto, nome, tipo: d.tipo, colore: d.colore, testo: (d.testo ?? '').trim() });
+    };
+    if (!pre.nome) setTimeout(() => f.nome.focus({ preventScroll: true }), 50);
+  }
+  prova(p) {
+    const l = p.luogo;
+    this.tiraProva(false);
+    const c = p.prodotto === 'cartellone' ? 'cartellone' : 'negozio';
+    const cm = {
+      id: 'prova', prova: true, prodotto: c, nome: String(p.nome).slice(0, 40), tipo: tipoDi(p.tipo)[0],
+      colore: /^#[0-9a-f]{6}$/i.test(p.colore ?? '') ? p.colore.toUpperCase() : COLORI_PROVA[0],
+      testo: c === 'cartellone' ? String(p.testo || 'Ti aspettiamo!').slice(0, 60) : '', logo: '', luogo: l, li: l.id, lote: l.lotti,
+    };
+    l.lotti++;
+    (l.commerci ??= []).push(cm);
+    this._prova = cm;
+    this.rifaCitta(l);
+    const q = this.citta.posCommercio(cm);
+    // de frente para a fachada e bem no alto da tela (no celular o painel cobre a metade de baixo)
+    this.focar(q.x, q.z, c === 'cartellone' ? 0.34 : 0.27, (cm.rot ?? 0) + 0.45, 0.12);
+    this.provaPainel(cm);
+  }
+  tiraProva(redesenha = true) {
+    const cm = this._prova;
+    if (!cm) return;
+    const l = cm.luogo;
+    l.commerci = l.commerci.filter(x => x !== cm);
+    l.lotti--;
+    this._prova = null;
+    if (redesenha) this.rifaCitta(l);
+    else { delete l._raio; this.citta.cache.delete(l.id); }
+  }
+  rifaCitta(l) {
+    delete l._raio;
+    this.citta.cache.delete(l.id);
+    this.citta.atualizar(true);
+    this.mappa.sujo = true;
+  }
+  linkProva(cm, pagina = '') {
+    const q = new URLSearchParams({ citta: cm.luogo.comune.istat, prodotto: cm.prodotto, nome: cm.nome, tipo: cm.tipo, colore: cm.colore });
+    if (cm.testo) q.set('testo', cm.testo);
+    if (pagina) { q.set('da', 'prova'); return `negozio.html?${q}`; }
+    q.set('prova', '1');
+    return `${location.origin}${location.pathname}?${q}`;
+  }
+  async provaPainel(cm) {
+    const l = cm.luogo, c = cm.prodotto === 'cartellone', D = this.D;
+    this.abrir(`
+      <div class="tag-luogo" data-luogo="${l.id}">📍 ${esc(l.nome)} · ${esc(l.regione.nome)}</div>
+      <h2>👀 Anteprima: «${esc(cm.nome)}»</h2>
+      <div class="sub">La vedi solo tu · non è ancora sulla mappa</div>
+      <div class="carta meta"><b>Ecco ${c ? 'il tuo cartellone' : 'il tuo negozio'} a ${esc(l.nome)}!</b><small>${num(l.case)} ${l.case === 1 ? 'casa' : 'case'} di giocatori veri in città${l.sett ? ` · ${punti(l.sett)} fatti questa settimana` : ''}. Chi cerca la sua casa a ${esc(l.nome)} ti passa davanti e con un tocco ti scrive su WhatsApp.</small></div>
+      <div class="linha"><span>Prezzo</span><span id="prova-prezzo">…</span></div>
+      <div class="bottoni"><a class="botao" href="${esc(this.linkProva(cm, 'negozio'))}">✅ Lo voglio sulla mappa</a><button class="sec" data-prova="cambia">✏️ Cambia</button></div>
+      ${this.cartaPasseggia(`luogo:${l.id}`, `Passa a piedi davanti ${c ? 'al tuo cartellone' : 'al tuo negozio'}, come i giocatori`)}
+      <div class="bottoni"><button class="sec" data-prova="link">🔗 Copia il link dell’anteprima</button><button class="sec" data-prova="togli">✕ Togli</button></div>
+      <p class="nota">È solo un’anteprima: il posto in città è tuo quando paghi (il lotto può cambiare). Ogni attività viene controllata prima di andare sulla mappa.</p>`);
+    try {
+      this._cfgNeg ??= fetch('data/negozio.json', { cache: 'no-store' }).then(r => r.json());
+      const cfg = await this._cfgNeg, p = pianoDi(cfg, l.comune.pop), pr = p.prezzo[cm.prodotto];
+      const usati = D.commerci.filter(x => x.li === l.id && x.prodotto === cm.prodotto).length, resta = (p.posti?.[cm.prodotto] ?? 1) - usati;
+      const el = this.conteudo.querySelector('#prova-prezzo');
+      if (el && this._prova === cm) el.innerHTML = resta <= 0 ? `posti esauriti a ${esc(l.nome)}: scegli una città vicina`
+        : `${pr.pieno > pr.lancio ? `<s>${euro(pr.pieno)}</s> ` : ''}<b>${euro(pr.lancio)}</b> + IVA · ${cfg.durata_giorni} giorni · ${resta === 1 ? 'resta 1 posto' : `restano ${resta} posti`}`;
+    } catch { const el = this.conteudo.querySelector('#prova-prezzo'); if (el) el.textContent = 'vedi nella pagina successiva'; }
+  }
+  provaAzione(t) {
+    const a = t.dataset.prova, cm = this._prova;
+    if (a.startsWith('form:')) { const [, li, prod] = a.split(':'); return this.provaForm(this.D.luoghi[+li], prod); }
+    if (a.startsWith('linkneg:')) {   // link direto de uma loja de verdade (o lojista manda para os clientes)
+      const neg = this.D.commerci.find(x => x.id === a.slice(8));
+      if (!neg) return;
+      const url = `${location.origin}${location.pathname}?negozio=${encodeURIComponent(neg.id)}&da=negozio`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: neg.nome, text: `Trovaci su Italia Casa per Casa: «${neg.nome}» a ${neg.luogo.nome} 👀`, url }).catch(() => {});
+      else navigator.clipboard?.writeText(url).then(() => { t.textContent = '✅ Link copiato!'; }, () => prompt('Copia il link:', url));
+      return;
+    }
+    if (!cm) return;
+    if (a === 'cambia') this.provaForm(cm.luogo, cm.prodotto, cm);
+    else if (a === 'togli') { const l = cm.luogo; this.tiraProva(); this.luogo(l); }
+    else if (a === 'link') {
+      const url = this.linkProva(cm), ok = () => { t.textContent = '✅ Link copiato!'; };
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: cm.nome, text: `Guarda «${cm.nome}» a ${cm.luogo.nome} su Italia Casa per Casa 👀`, url }).catch(() => {});
+      else navigator.clipboard?.writeText(url).then(ok, () => prompt('Copia il link:', url));
+    }
+  }
+  // ?prova=1&citta=ISTAT&nome=…&tipo=…&colore=…&prodotto=…&testo=… (link mandado em DM / botão do negozio.html)
+  provaDaUrl(qs) {
+    const c = this.D.comunePorIstat.get(qs.get('citta') ?? ''), prodotto = qs.get('prodotto') === 'cartellone' ? 'cartellone' : 'negozio';
+    if (!c) return;
+    if (!c.luogo) { this.comuneVuoto(c); return this.aviso(`${c.nome} non ha ancora case: scegli una città vicina`); }
+    const nome = (qs.get('nome') ?? '').trim();
+    if (nome.length < 2) return this.provaForm(c.luogo, prodotto);
+    this.prova({ luogo: c.luogo, prodotto, nome, tipo: qs.get('tipo'), colore: qs.get('colore'), testo: qs.get('testo') });
+  }
+
   commercio(cm) {
     if (!cm) return;
+    if (cm.prova) return this.provaPainel(cm);
     const l = cm.luogo, [, emoji, tipo] = tipoDi(cm.tipo);
     const wa = linkWhatsapp(cm.whatsapp, `Ciao! Vi ho trovato su Italia Casa per Casa 🏠`);
     const ig = cm.instagram ? `https://instagram.com/${encodeURIComponent(cm.instagram)}` : null;
@@ -537,6 +668,7 @@ export class UI {
       </div>
       ${cm.giocatore && this.D.porConta.get(cm.giocatore) ? `<div class="carta fond" data-casa="${esc(cm.giocatore)}">🏅 <b>Mecenate: @${esc(cm.giocatore)}</b><small>la casa di chi ha messo questa attività sulla mappa</small></div>` : ''}
       ${this.cartaCuore(cm)}
+      <div class="bottoni"><button class="sec" data-condividi="negozio:${esc(cm.id)}">📲 Storia «siamo sulla mappa»</button><button class="sec" data-prova="linkneg:${esc(cm.id)}">🔗 Link</button></div>
       <p class="nota">Attività sulla mappa di ${esc(l.nome)}. <a href="negozio.html?citta=${l.comune.istat}">Vuoi anche tu la tua?</a></p>`);
     contaNegozio(cm.id, 'apri');
     document.querySelectorAll('[data-traccia]').forEach(a => a.addEventListener('click', () => contaNegozio(cm.id, a.dataset.traccia), { once: true }));
@@ -879,6 +1011,12 @@ export class UI {
   }
 
   condividir(o) {
+    if (o.startsWith('negozio:')) {
+      const cm = this.D.commerci.find(x => x.id === o.slice(8));
+      if (!cm) return;
+      const url = `${location.origin}${location.pathname}?negozio=${encodeURIComponent(cm.id)}&da=storia-negozio`;
+      return this.mostrarImagem('Siamo sulla mappa!', `negozio-${cm.nome}.png`, () => immagineNegozio(this.fot, this.citta, this.D, cm, tipoDi(cm.tipo)[2]), `Siamo sulla mappa 3D di ${cm.luogo.nome}! 🏪 Trovaci su @${PERFIL}: ${url}`);
+    }
     if (o.startsWith('luogo:')) {
       const l = this.D.luoghi[+o.split(':')[1]];
       return this.mostrarImagem(`Condividi ${l.nome}`, `citta-${l.nome}.png`, () => immagineCitta(this.fot, this.citta, this.D, l), `Guarda ${l.nome} su Italia Casa per Casa! @${PERFIL} ${location.origin}${location.pathname}?da=citta`);

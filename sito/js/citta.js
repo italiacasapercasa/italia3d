@@ -343,7 +343,7 @@ export class Citta {
     // comércios aprovados: cada um ocupa o lote que o motor reservou
     for (const cm of l.commerci ?? []) {
       const q = posLote(cm.lote), x = l.x + q.x, z = l.z + q.z;
-      cm.x = x; cm.z = z; cm.y = hc;
+      cm.x = x; cm.z = z; cm.y = hc; cm.rot = q.rot;   // rot: para a câmera olhar a fachada
       if (cm.prodotto === 'cartellone') push('cartellone', matriz(x, hc + 0.0009, z, q.rot, LOTE));
       c.alvos.push({ tipo: 'commercio', x, z, y: hc, h: cm.prodotto === 'cartellone' ? 0.95 : 0.66, r: 0.5, commercio: cm, rot: q.rot });
     }

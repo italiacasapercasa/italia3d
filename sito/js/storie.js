@@ -192,3 +192,24 @@ export async function immagineCitta(fot, citta, D, l) {
   contorno(g, `@${PERFIL}`, W / 2, 1900, 44, ROSSO);
   return c;
 }
+
+// ---------- o negócio/outdoor (para o lojista postar: "siamo sulla mappa") ----------
+export async function immagineNegozio(fot, citta, D, cm, tipoTxt) {
+  const [img] = await Promise.all([logo(), fontes()]);
+  const [c, g] = tela();
+  const l = cm.luogo, p = citta.posCommercio(cm), cart = cm.prodotto === 'cartellone';
+  bandierine(g);
+  cabecalho(g, img, 160);
+  linhaMista(g, [['SIAMO SULLA MAPPA', '#fff']], W / 2, 300, 96);
+  linhaMista(g, [['DI ', '#fff'], [l.nome.toUpperCase(), GIALLO], ['!', '#fff']], W / 2, 410, 100);
+  // de frente para a fachada (cm.rot), um pouco de cima: aparecem também os passantes na calçada
+  const f = fot.foto({ x: p.x, z: p.z, y: p.y + LOTE * (cart ? 0.5 : 0.35), dist: cart ? 0.2 : 0.16, az: (cm.rot ?? 0) + 0.4, el: 0.38, w: 960, h: 960 });
+  moldura(g, f.canvas, 60, 450, 960, 960);
+  cartao(g, 60, 1450, 960, 270);
+  texto(g, cm.nome, W / 2, 1540, ajustar(g, cm.nome, 880, 72, 900), INK, 900);
+  texto(g, `${tipoTxt}${cart ? ' · cartellone' : ''} · ${l.nome}`, W / 2, 1605, ajustar(g, `${tipoTxt} · ${l.nome}`, 880, 38, 800), GRIGIO, 800);
+  chip(g, '👆 Trovaci nel gioco e scrivici!', W / 2, 1695, { fundo: GIALLO, size: 34 });
+  texto(g, 'La mappa 3D dell’Italia, casa per casa:', W / 2, 1810, 40, INK, 800);
+  contorno(g, `@${PERFIL}`, W / 2, 1885, 50, ROSSO);
+  return c;
+}

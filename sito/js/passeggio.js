@@ -662,7 +662,7 @@ export class Passeggio {
     if (et.innerHTML !== html) {
       et.innerHTML = html;
       et.querySelectorAll('[data-ps-casa]').forEach(b => b.onclick = () => this.ui.casa(this.D.porConta.get(b.dataset.psCasa), false));
-      et.querySelectorAll('[data-ps-neg]').forEach(b => b.onclick = () => { const cm = this.D.commerci.find(x => x.id === b.dataset.psNeg); if (cm) this.ui.commercio(cm); });
+      et.querySelectorAll('[data-ps-neg]').forEach(b => b.onclick = () => { const cm = this.D.commerci.find(x => x.id === b.dataset.psNeg) ?? this.l?.commerci?.find(x => x.id === b.dataset.psNeg); if (cm) this.ui.commercio(cm); });
     }
   }
 }

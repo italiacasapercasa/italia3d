@@ -104,6 +104,7 @@
     <input type="hidden" name="istat">
     <div id="piano" class="piano" hidden></div>
     <div><b style="font-size:14px">Colore del tuo marchio</b><div class="colori" id="colori"></div></div>
+    <button type="button" class="sec" id="vedi-mappa" hidden>👀 Guardalo sulla mappa della tua città (gratis)</button>
     <label>Logo (facoltativo)<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"><span class="aiuto">PNG, JPG o WebP, fino a 1 MB.</span><span class="errore" data-e="logo"></span></label>
     <label id="l-descr">Descrizione (facoltativa)<textarea name="descrizione" maxlength="200" rows="3" placeholder="cosa fai, orari, cosa ti rende speciale"></textarea><span class="aiuto"><span id="n-descr">0</span>/200</span><span class="errore" data-e="descrizione"></span></label>
     <label id="l-testo" hidden>Messaggio sul cartellone<input name="testo" maxlength="60" placeholder="es. La pizza più buona di Napoli"><span class="aiuto">Fino a 60 caratteri.</span><span class="errore" data-e="testo"></span></label>
@@ -173,6 +174,22 @@ f.querySelectorAll('input[name=colore]').forEach(r => r.addEventListener('change
 const colore = () => $('#colore-libero').dataset.on ? $('#colore-libero').value.toUpperCase() : f.querySelector('input[name=colore]:checked')?.value ?? COLORI[0];
 const prodotto = () => f.querySelector('input[name=prodotto]:checked').value;
 if (qs.get('prodotto') === 'cartellone') f.querySelector('input[value=cartellone]').checked = true;
+// vindo da prévia no mapa (?nome=&tipo=&colore=&testo=): o formulário já chega preenchido
+if (qs.get('nome')) f.nome.value = qs.get('nome').slice(0, 40);
+if (qs.get('testo')) f.testo.value = qs.get('testo').slice(0, 60);
+if (TIPI.some(t => t[0] === qs.get('tipo'))) { f.tipo.value = qs.get('tipo'); $('#tipi').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.tipo === f.tipo.value)); }
+if (/^#[0-9a-f]{6}$/i.test(qs.get('colore') ?? '')) {
+  const c = qs.get('colore').toUpperCase(), r = f.querySelector(`input[name=colore][value="${c}"]`);
+  if (r) r.checked = true;
+  else { f.querySelectorAll('input[name=colore]').forEach(x => { x.checked = false; }); $('#colore-libero').value = c.toLowerCase(); $('#colore-libero').dataset.on = '1'; }
+}
+// «Guardalo sulla mappa»: abre o jogo com a loja de mentira na cidade escolhida (ui.js provaDaUrl)
+$('#vedi-mappa').onclick = () => {
+  if (!scelta) return;
+  const u = new URLSearchParams({ prova: '1', citta: scelta.istat, prodotto: prodotto(), nome: f.nome.value.trim() || 'Il tuo negozio', tipo: f.tipo.value, colore: colore() });
+  if (prodotto() === 'cartellone' && f.testo.value.trim()) u.set('testo', f.testo.value.trim());
+  location.href = `./?${u}`;
+};
 
 const aggiornaProdotto = () => {
   const c = prodotto() === 'cartellone';
@@ -337,6 +354,7 @@ const piano = () => scelta && cfg ? pianoDi(cfg, scelta.pop) : null;
 const restanti = () => { const p = piano(); return p ? p.posti[prodotto()] - scelta.usati(prodotto()) : 0; };
 function mostraPiano() {
   const el = $('#piano'), p = piano();
+  $('#vedi-mappa').hidden = !p;
   if (!p) { el.hidden = true; return; }
   const pr = p.prezzo[prodotto()], r = restanti();
   el.hidden = false;

@@ -54,7 +54,7 @@ export function intro(D, mappa) {
   marcarAudio();
   audio.onclick = () => { ligada = !ligada; gravar(ligada); marcarAudio(); marcar(); };
 
-  const profundo = qs.has('cam') || qs.has('casa') || qs.has('luogo') || qs.has('storia') || location.hash;
+  const profundo = qs.has('cam') || qs.has('casa') || qs.has('luogo') || qs.has('storia') || qs.has('prova') || qs.has('negozio') || location.hash;
   const entrar = () => {
     document.removeEventListener('keydown', tecla);
     if (ligada) tocar(true);

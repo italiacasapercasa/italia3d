@@ -589,6 +589,17 @@ body.passeggio #testa, body.passeggio #controlli, body.passeggio #pillole, body.
 }
 .ps-new { display: inline-block; vertical-align: 2px; background: var(--rosso); color: #fff; font-size: 10px; font-weight: 900; border-radius: 99px; padding: 1px 6px; margin-left: 4px; }
 
+/* ---------- «Prova il tuo negozio» (ui.js provaForm/provaPainel) ---------- */
+.prova-card { background: linear-gradient(135deg, #FFF0D6, #FFE1E1); margin-top: 10px; }
+.prova-form { display: grid; gap: 10px; margin: 10px 0; }
+.prova-form label { display: grid; gap: 4px; font-weight: 800; font-size: 14px; }
+.prova-form input:not([type=radio]), .prova-form select { font: 700 15px 'Nunito', sans-serif; border: 3px solid var(--inchiostro); border-radius: 12px; padding: 8px 12px; background: var(--crema); width: 100%; box-sizing: border-box; }
+.prova-colori { display: flex; flex-wrap: wrap; gap: 8px; }
+.prova-colori label { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--inchiostro); cursor: pointer; position: relative; }
+.prova-colori input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.prova-colori label:has(input:checked) { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--inchiostro); }
+.prova-form .errore { color: var(--rosso); font-weight: 800; font-size: 13px; }
+
 /* ---------- editor do personagem (js/personaggio.js) ---------- */
 .pg-anteprima { display: flex; justify-content: center; margin: 6px 0; }
 .pg-anteprima canvas { width: 180px; height: 195px; border: 3px solid var(--inchiostro); border-radius: 18px; background: radial-gradient(circle at 50% 40%, #FFFFFF, #DCEBFF); }
