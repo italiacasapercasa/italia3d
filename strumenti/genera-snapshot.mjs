@@ -21,6 +21,11 @@ export function gerarSnapshot(eventi, { agora = Date.now(), demo = false, follow
   fs.mkdirSync(pasta, { recursive: true });
   fs.writeFileSync(path.join(pasta, 'snapshot.json'), JSON.stringify(snap));
   fs.writeFileSync(path.join(pasta, 'versao.txt'), snap.versao);
+  // Negozio del Cuore: lojas indicadas fora do mapa (contatos p/ vendedores) — privado, o ci.mjs manda p/ privato/dati/
+  if (!demo && pasta === DATA && snap.cuoreLeads) {
+    fs.mkdirSync(path.join(RAIZ, 'dati-grezzi'), { recursive: true });
+    fs.writeFileSync(path.join(RAIZ, 'dati-grezzi', 'cuore-leads.json'), JSON.stringify({ aggiornato: new Date(agora).toISOString(), leads: snap.cuoreLeads }));
+  }
 
   const niveis = new Array(REGOLE.livelli.length).fill(0);
   for (const c of snap.case) niveis[livelloDi(c[4])]++;

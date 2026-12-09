@@ -12,7 +12,7 @@ export const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const STOP = new Set('di de del dello della dei degli delle d l la lo il le i gli nel nell nella nello sul sull sulla in e al alla all a da dal dalla dalle sur'.split(' '));
 // palavras comuns que não devem virar cidade por aproximação
 const COMUNS = new Set(('sono vivo abito vengo citta provincia prov regione comune ciao ecco mia casa from nato nata qui originario originaria provengo residente ' +
-  'paese zona vicino grazie siamo voto anche tutti italia italy forza amore sempre bella bello buongiorno buonasera salve eccomi presente io noi ' +
+  'paese zona vicino grazie siamo voto cuore negozio anche tutti italia italy forza amore sempre bella bello buongiorno buonasera salve eccomi presente io noi ' +
   'voglio vorrei una mio mia casetta grande piccolo piccola centro periferia frazione quartiere sud nord isola mare montagna lago fiume ' +
   'cittadina paesino paesello paesino terra provincia hello rome milan the and with love fratm frate bro amici amico amica ' +
   // vocabulário do próprio jogo
@@ -221,6 +221,11 @@ export class Risolutore {
 // "voto @fulano" / "voto fulano" -> conta votada
 export function estrairVoto(testo) {
   const m = (testo ?? '').match(/\bvot[oa]\b\s*(?:per\s+)?@?([a-z0-9._]{2,30})/i);
+  return m ? m[1].toLowerCase().replace(/\.$/, '') : null;
+}
+// "cuore @negozio" -> conta Instagram da loja indicada (Negozio del Cuore, REGOLE.cuore); não é amigo marcado
+export function estrairCuore(testo) {
+  const m = (testo ?? '').match(/\bcuore\b\s*[:\-–]?\s*@([a-z0-9._]{2,30})/i);
   return m ? m[1].toLowerCase().replace(/\.$/, '') : null;
 }
 export const estrairTags = testo => [...new Set([...(testo ?? '').matchAll(/@([a-zA-Z0-9._]{1,30})/g)].map(m => m[1].toLowerCase().replace(/\.$/, '')))];

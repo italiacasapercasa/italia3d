@@ -45,6 +45,8 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
   const reclute = new Map();   // regra do dia → Map(conta → amigos que entraram na janela), para o ranking do site
   // "Regalo sotto l'albero" (REGOLE.regali): amigo marcado → Set de quem deixou o presente (só visual, não mexe em pontos)
   const RG = R.regali, rgDa = RG ? Date.parse(RG.da) : Infinity, rgA = RG ? Date.parse(RG.a) : -Infinity, regali = new Map();
+  // "Negozio del Cuore" (REGOLE.cuore): conta IG da loja → { tutti: Set(quem votou), sett: Map(mandato → Set), ts } (sem pontos)
+  const CU = R.cuore, cuDa = CU ? Date.parse(CU.da) : Infinity, cuA = CU ? Date.parse(CU.a) : -Infinity, cuore = new Map();
 
   const contas = new Map(), luoghi = new Map(), postEst = new Map(), votos = new Set(), eventos = [];
   const cont = { commenti: 0, validi: 0, pendenti: 0, rifiutati: 0, storie: 0 };
@@ -142,6 +144,12 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
           && (a.nuoviSp?.get(sp) ?? 0) < (sp.tag_giorno_max ?? Infinity);
         if (nuovo) (a.nuoviSp ??= new Map()).set(sp, (a.nuoviSp.get(sp) ?? 0) + 1);
         add(a, F.tag, nuovo ? sp.tag_nuovo : P.tag, c.ts);
+      }
+      if (c.cuore && c.ts >= cuDa && c.ts < cuA && !a.bloc && c.cuore !== a.conta) {
+        const v = cuore.get(c.cuore) ?? cuore.set(c.cuore, { tutti: new Set(), sett: new Map(), ts: c.ts }).get(c.cuore);
+        v.tutti.add(a.conta);
+        const k = mandatoDi(lim, c.ts);
+        (v.sett.get(k) ?? v.sett.set(k, new Set()).get(k)).add(a.conta);
       }
       if (c.voto) {
         const v = c.voto.toLowerCase(), alvo = contas.get(v);
@@ -286,6 +294,40 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
     a.fiamme > agora ? Math.round(a.fiamme / 1000) : 0, a.fonti, serie(a),
   ]);
 
+  // ---------- Negozio del Cuore ----------
+  // votos só de quem ainda está visível; loja = comércio com essa conta no campo instagram
+  const igNorm = s => String(s ?? '').toLowerCase().trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').split(/[/?#\s]/)[0].replace(/\.$/, '');
+  const visivel = q => { const x = contas.get(q); return x?.casa && !x.bloc; };
+  const igDe = new Map();   // conta IG → comércio (o mais recente)
+  for (const n of commerci) if (igNorm(n.instagram)) igDe.set(igNorm(n.instagram), n);
+  const noMapa = n => liDe.has(n.ci) && !(n.fino && n.fino <= agora);
+  const contaVoti = s => [...(s ?? [])].filter(visivel).length;
+  let cuoreOut = null, cuoreLeads = [];
+  if (CU && agora >= cuDa) {
+    const rank = f => [...cuore].map(([h, v]) => [igDe.get(h), f(v)]).filter(([n, x]) => n && noMapa(n) && x > 0)
+      .sort((x, y) => y[1] - x[1] || x[0].lote - y[0].lote).slice(0, CU.top).map(([n, x]) => [n.id, x]);
+    const vincitori = [];
+    for (let k = mandatoDi(lim, cuDa); k < kc; k++) {
+      const top = [...cuore].map(([h, v]) => [igDe.get(h), contaVoti(v.sett.get(k))]).filter(([n, x]) => n && x > 0).sort((x, y) => y[1] - x[1])[0];
+      if (top) { vincitori.push({ mandato: k, id: top[0].id, nome: top[0].nome, voti: top[1] }); eventos.push({ tipo: 'cuore_vincitore', id: top[0].id, nome: top[0].nome, voti: top[1], ts: lim[k] }); }
+    }
+    const fora = [...cuore].filter(([h]) => !igDe.has(h));
+    cuoreOut = {
+      da: CU.da, a: CU.a,
+      settimana: rank(v => contaVoti(v.sett.get(kc))),
+      totale: rank(v => contaVoti(v.tutti)),
+      voti: [...cuore.values()].reduce((s, v) => s + contaVoti(v.tutti), 0),
+      candidati: fora.filter(([, v]) => contaVoti(v.tutti) > 0).length,   // lojas indicadas que ainda não estão no mapa
+      vincitori,
+    };
+    // contatos para os vendedores: NUNCA no snapshot (público); gerarSnapshot grava à parte
+    cuoreLeads = fora.map(([h, v]) => {
+      const quem = [...v.tutti].filter(visivel), cid = new Map();
+      for (const q of quem) { const ist = istatDe(contas.get(q)); cid.set(ist, (cid.get(ist) ?? 0) + 1); }
+      return { ig: h, voti: quem.length, settimana: contaVoti(v.sett.get(kc)), citta: [...cid].sort((x, y) => y[1] - x[1]).slice(0, 3), chi: quem.slice(0, 5), primo: new Date(v.ts).toISOString() };
+    }).filter(l => l.voti > 0).sort((x, y) => y.voti - x.voti);
+  }
+
   // derby: primeiro par do rodízio com casas nas duas cidades
   let derby = null;
   for (let i = 0; i < R.derby.length && !derby; i++) {
@@ -294,7 +336,7 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
     if (la && lb) derby = { a, b, pts_a: la.visiveis.reduce((s, x) => s + sett(x), 0), pts_b: lb.visiveis.reduce((s, x) => s + sett(x), 0) };
   }
 
-  return {
+  const snap = {
     formato: 'italia-casa-per-casa/snapshot@1',
     versao, demo, regola: R.versao,
     gerado_em: new Date().toISOString(),
@@ -325,6 +367,10 @@ export function calcolare({ eventi, comuni, regioni, agora, versao = 'snap', dem
     regali: Object.fromEntries([...regali].filter(([k]) => { const x = contas.get(k); return x?.casa && !x.bloc; })
       .map(([k, s]) => { const quem = [...s].filter(q => !contas.get(q)?.bloc); return [k, [quem.length, quem.slice(-RG.max).reverse()]]; }).filter(([, v]) => v[0] > 0)),
     missioni,
+    ...(cuoreOut ? { cuore: cuoreOut } : {}),
     eventi: eventos.filter(e => e.ts <= agora).sort((a, b) => b.ts - a.ts).slice(0, 40).map(e => ({ ...e, ts: new Date(e.ts).toISOString() })),
   };
+  // não enumerável: fica fora do JSON público e do hash da versão
+  Object.defineProperty(snap, 'cuoreLeads', { value: cuoreLeads, enumerable: false });
+  return snap;
 }

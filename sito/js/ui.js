@@ -146,6 +146,7 @@ export class UI {
     if (spo && nataleAttivo()) add('chip-sponsor', `🎄 Il Natale sulla mappa è offerto da <b>${esc(spo.nome)}</b>`, () => this.commercio(spo));
     // 07/12: albero più alto d'Italia + "Regalo sotto l'albero" + Sponsor del mese
     if (nataleAttivo() && D.alberi?.[0]) add('chip-albero', `🎄 L’albero più alto d’Italia: <b>${esc(D.alberi[0].nome)}</b> · commenta e fai crescere il tuo`, () => this.luogo(D.alberi[0]));
+    if (this.cuoreAttivo()) add('chip-cuore', `❤️ <b>Negozio del Cuore</b>: vota il tuo negozio preferito`, () => this.cuore());
     if (this.regaliAttivi()) add('chip-regali', `🎁 <b>Tagga un amico</b>: gli lasci un regalo sotto casa`, () => this.regaliInfo());
     if (D.sponsor?.length) add('chip-sponsor-mese', `👑 Sponsor del mese: <b>${esc(D.sponsor.map(s => s.nome).join(' · '))}</b>`, () => this.sponsor());
     this.doppio = (D.snap.doppi ?? []).find(d => agora >= Date.parse(d.da) && agora < Date.parse(d.a)) ?? null;
@@ -379,6 +380,33 @@ export class UI {
       <div class="carta meta"><b>Tagga un amico in un commento su @${PERFIL}.</b><small>Davanti alla sua casa compare un pacco regalo 3D con il tuo nome. Più amici ti taggano, più regali trovi sotto casa (fino a 3 pacchi sulla mappa, tutti i nomi nella scheda della casa).</small></div>
       <p class="nota">Se il tuo amico non ha ancora una casa, il regalo lo aspetta: appare quando commenta la sua città. Fino al 6 gennaio.</p>`);
   }
+  // ---------- 09/12: Negozio del Cuore ("cuore @negozio" nos comentários; ranking só de lojas no mapa) ----------
+  cuoreAttivo() { const r = REGOLE.cuore, t = Date.now(); return !!r && !!this.D.snap.cuore && t >= Date.parse(r.da) && t < Date.parse(r.a); }
+  igCm(cm) { return String(cm.instagram ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0]; }
+  votiCuore(cm) { return (this.D.snap.cuore?.settimana ?? []).find(([id]) => id === cm.id)?.[1] ?? 0; }
+  cartaCuore(cm) {
+    const ig = this.igCm(cm);
+    if (!this.cuoreAttivo() || !ig) return '';
+    const n = this.votiCuore(cm);
+    return `<div class="ms-card in-card"><span class="ms-ic">❤️</span><div class="ms-tx"><b>${n ? `${num(n)} ${n === 1 ? 'voto' : 'voti'} questa settimana` : 'Negozio del Cuore: ancora nessun voto'}</b><small>Votalo: commenta «cuore @${esc(ig)}» sotto un post di @${PERFIL}</small></div></div>`;
+  }
+  cuore() {
+    const D = this.D, cu = D.snap.cuore ?? { settimana: [], vincitori: [], candidati: 0 };
+    const cm = id => D.commerci.find(c => c.id === id);
+    const righe = cu.settimana.map(([id, n], i) => [cm(id), n, i]).filter(([c]) => c)
+      .map(([c, n, i]) => `<div class="linha" data-cuore="${esc(c.id)}"><span>${i + 1}. <b>${esc(c.nome)}</b> · ${esc(c.luogo.nome)}</span><span>❤️ ${num(n)}</span></div>`).join('');
+    const ultimo = cu.vincitori?.at(-1);
+    this.abrir(`
+      <h2>❤️ Il Negozio del Cuore</h2>
+      <div class="sub">Il bar, la pizzeria o il negozio che ami di più · fino al 6 gennaio</div>
+      <div class="carta meta"><b>Commenta «cuore @negozio» sotto un post di @${PERFIL}.</b><small>Scrivi «cuore» e tagga l’Instagram del tuo negozio preferito: vale un voto a settimana per ogni negozio. Il negozio riceve la notifica e scopre che lo hai votato tu.</small></div>
+      <div class="carta meta"><b>🏆 Ogni domenica alle 21</b><small>il negozio sulla mappa con più voti della settimana vince un reel dedicato sul nostro profilo.${ultimo ? ` Ultimo vincitore: <b>${esc(ultimo.nome)}</b> (${num(ultimo.voti)} voti).` : ''}</small></div>
+      <h3>Classifica della settimana</h3>
+      ${righe || '<p class="nota">Ancora nessun voto questa settimana: il primo puoi essere tu.</p>'}
+      <div class="carta meta"><b>📍 Il tuo negozio preferito non è sulla mappa?</b><small>Votalo lo stesso: gli faremo sapere quante persone lo vogliono.${cu.candidati ? ` Già ${num(cu.candidati)} ${cu.candidati === 1 ? 'negozio votato aspetta' : 'negozi votati aspettano'} di entrare.` : ''}</small></div>
+      <div class="bottoni"><a class="botao sec" href="negozio.html">🏪 Hai un’attività? Mettila sulla mappa</a></div>`);
+    this.conteudo.querySelectorAll('[data-cuore]').forEach(el => el.addEventListener('click', () => this.commercio(cm(el.dataset.cuore))));
+  }
   sponsor(l) {
     const sps = this.D.sponsor ?? [];
     if (sps.length) {
@@ -508,6 +536,7 @@ export class UI {
         ${ig ? `<a class="botao sec" data-traccia="ig" href="${esc(ig)}" target="_blank" rel="noopener">📸 @${esc(cm.instagram)}</a>` : ''}
       </div>
       ${cm.giocatore && this.D.porConta.get(cm.giocatore) ? `<div class="carta fond" data-casa="${esc(cm.giocatore)}">🏅 <b>Mecenate: @${esc(cm.giocatore)}</b><small>la casa di chi ha messo questa attività sulla mappa</small></div>` : ''}
+      ${this.cartaCuore(cm)}
       <p class="nota">Attività sulla mappa di ${esc(l.nome)}. <a href="negozio.html?citta=${l.comune.istat}">Vuoi anche tu la tua?</a></p>`);
     contaNegozio(cm.id, 'apri');
     document.querySelectorAll('[data-traccia]').forEach(a => a.addEventListener('click', () => contaNegozio(cm.id, a.dataset.traccia), { once: true }));

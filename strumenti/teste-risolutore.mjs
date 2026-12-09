@@ -1,6 +1,6 @@
 // Testes do resolvedor de cidades.
 // Uso: node strumenti/teste-risolutore.mjs
-import { Risolutore, estrairVoto, estrairTags } from './risolutore.mjs';
+import { Risolutore, estrairVoto, estrairTags, estrairCuore } from './risolutore.mjs';
 
 const r = new Risolutore();
 let falhas = 0;
@@ -65,6 +65,9 @@ const v = (txt, esp) => { const x = estrairVoto(txt); const ok = x === esp; if (
 v('voto @giulia_rossi', 'giulia_rossi');
 v('Voto per @Marco.Bianchi!', 'marco.bianchi');
 v('ho votato ieri', null);
+for (const [txt, esp] of [['cuore @Bar.Uno', 'bar.uno'], ['Cuore: @pizzeria_x.', 'pizzeria_x'], ['il mio cuore è @anna', null], ['cuore pizzeria', null]]) {
+  const x = estrairCuore(txt); const okc = x === esp; if (!okc) falhas++; console.log(`${okc ? '✔' : '✘'} cuore ${JSON.stringify(txt)} → ${x}`);
+}
 const tg = estrairTags('ciao @Anna_1 @luca.b. e @anna_1');
 const okT = JSON.stringify(tg) === JSON.stringify(['anna_1', 'luca.b']);
 if (!okT) falhas++;

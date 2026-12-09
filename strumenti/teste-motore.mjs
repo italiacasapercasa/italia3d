@@ -217,5 +217,32 @@ ok(s10.cariche.presidente?.conta === 'anna' && s10.cariche.presidente.pts_elezio
 ok(s10.missioni.campione?.conta === 'anna' && s10.missioni.campione.punti === 900, `campione dos jogos: ${JSON.stringify(s10.missioni.campione)}`);
 ok(s10.missioni.serie.anna === 3 && s10.missioni.serie.bruno === undefined, `série: anna ${s10.missioni.serie.anna} (3), bruno ${s10.missioni.serie.bruno} (parou)`);
 ok(s10.missioni.classifica.length === 0 && s10.eventi.some(e => e.tipo === 'campione_giochi'), 'semana nova: classifica vazia, evento campione_giochi');
+// Negozio del Cuore (REGOLE.cuore, dezembro): 1 voto por jogador e loja por semana, sem pontos; ranking só de lojas no mapa;
+// vencedor da semana fechada; lojas fora do mapa vão para cuoreLeads (fora do JSON público)
+const q2 = daRoma(2026, 12, 10, 14), dom2 = daRoma(2026, 12, 13, 21);
+const s11 = calcolare({
+  eventi: {
+    ...eventi,
+    commenti: [
+      c('anna', q2, { luogo: '058091' }), c('bruno', q2 + 1e3, { luogo: '058091' }), c('carla', q2 + 2e3, { luogo: '015146' }),
+      c('anna', q2 + 2 * H, { cuore: 'bar.uno' }), c('anna', q2 + 3 * H, { cuore: 'bar.uno' }),   // repetido na semana: 1 voto
+      c('bruno', q2 + 4 * H, { cuore: 'bar.uno' }),
+      c('carla', q2 + 5 * H, { cuore: 'pizzeria_x' }), c('carla', q2 + 6 * H, { cuore: 'pizzeria_x' }),
+      c('bruno', q2 + 7 * H, { cuore: 'bruno' }),                                               // em si mesmo: não vale
+      c('eva', q2 + 8 * H, { luogo: '058091' }), c('eva', q2 + 9 * H, { cuore: 'pizzeria_x' }),   // bloqueada: não vale
+      c('bruno', dom2 + 2 * H, { post: 'p2', cuore: 'bar.uno' }),                                 // semana nova
+    ],
+    storie: [], post: [], doppi: [], decori: [], missioni: [],
+    commerci: [{ id: 'n1', istat: '058091', ts: q2 + H, fino: null, prodotto: 'negozio', nome: 'Bar Uno', instagram: '@Bar.Uno' }],
+  },
+  comuni, regioni, agora: dom2 + 3 * H,
+});
+const cu = s11.cuore;
+ok(cu && JSON.stringify(cu.vincitori.map(v => [v.id, v.voti])) === '[["n1",2]]', `cuore: vencedor da semana fechada n1 com 2 votos (${JSON.stringify(cu?.vincitori)})`);
+ok(JSON.stringify(cu?.settimana) === '[["n1",1]]' && JSON.stringify(cu?.totale) === '[["n1",2]]', `cuore: semana ${JSON.stringify(cu?.settimana)} (n1 1) · total ${JSON.stringify(cu?.totale)} (n1 2)`);
+ok(cu?.candidati === 1 && cu?.voti === 3, `cuore: 1 loja fora do mapa, 3 votos únicos (deu ${cu?.candidati}, ${cu?.voti})`);
+ok(s11.cuoreLeads.length === 1 && s11.cuoreLeads[0].ig === 'pizzeria_x' && s11.cuoreLeads[0].voti === 1 && s11.cuoreLeads[0].citta[0][0] === '015146', `cuore leads: ${JSON.stringify(s11.cuoreLeads)}`);
+ok(!JSON.stringify(s11).includes('pizzeria_x') && !Object.keys(s11).includes('cuoreLeads'), 'cuore: contatos fora do snapshot público');
+ok(s11.case.find(x => x[0] === 'carla')[7].every((p, i) => i < 2 || p === 0 || i === 2), 'cuore: votar não dá pontos de tag/recruta/voto');
 console.log(falhas ? `\n${falhas} falha(s)` : '\ntodos os testes passaram');
 process.exit(falhas ? 1 : 0);

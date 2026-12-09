@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { raccogliere, lerConfig, PASTA_IG } from './raccoglitore.mjs';
-import { Risolutore, estrairTags, estrairVoto, norm } from './risolutore.mjs';
+import { Risolutore, estrairCuore, estrairTags, estrairVoto, norm } from './risolutore.mjs';
 import { gerarSnapshot } from './genera-snapshot.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
@@ -91,7 +91,9 @@ export function montarEventi({ posts, comentarios, storie, tags = [], cfg, log =
         revisao.set(k, item);
       }
     }
-    return { post: c.post, conta: c.conta, ts: c.ts, luogo, tags: estrairTags(c.testo), voto: estrairVoto(c.testo), stato };
+    // "cuore @negozio": a loja indicada não conta como amigo marcado (sem +tag, sem recruta, sem regalo)
+    const cuore = estrairCuore(c.testo);
+    return { post: c.post, conta: c.conta, ts: c.ts, luogo, tags: estrairTags(c.testo).filter(t => t !== cuore), voto: estrairVoto(c.testo), cuore, stato };
   });
 
   const storieEventi = [

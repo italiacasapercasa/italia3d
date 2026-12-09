@@ -72,6 +72,9 @@ export const REGOLE = {
   natale: { da: '11-27', a: '01-06' },
   // 07/12: "Regalo sotto l'albero": quem comenta marcando um amigo deixa um presente 3D na casa dele (só visual, sem pontos)
   regali: { da: '2026-12-07T12:00:00Z', a: '2027-01-06T23:00:00Z', max: 12 },
+  // Negozio del Cuore: "cuore @negozio" num comentário = 1 voto (1 por jogador e loja por semana; sem pontos para quem vota).
+  // Ranking público só das lojas no mapa; a da semana com mais votos ganha um reel. Lojas fora do mapa = lista privada (contatos).
+  cuore: { da: '2026-12-09T12:00:00Z', a: '2027-01-06T23:00:00Z', top: 10 },
   halloween: { da: '10-27', a: '10-31' },
 };
 

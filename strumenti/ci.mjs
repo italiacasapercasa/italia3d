@@ -44,6 +44,10 @@ try {
   try {
     if (fs.existsSync(arq('dati-grezzi', 'missioni', 'vincolati.json'))) ftp.enviar([{ local: arq('dati-grezzi', 'missioni', 'vincolati.json'), remoto: `${ftp.priv}dati/missioni/vincolati.json` }]);
   } catch (e) { console.log(`missioni: envio dos vinculados falhou: ${e.message}`); }
+  // Negozio del Cuore: contatos das lojas indicadas (privado; o repositório é público, nunca commitar)
+  try {
+    if (fs.existsSync(arq('dati-grezzi', 'cuore-leads.json'))) ftp.enviar([{ local: arq('dati-grezzi', 'cuore-leads.json'), remoto: `${ftp.priv}dati/cuore-leads.json` }]);
+  } catch (e) { console.log(`cuore: envio dos contatos falhou: ${e.message}`); }
 
   // recuperação de carrinho: o servidor manda o e-mail (1 vez por pedido) para quem abandonou o pagamento; a chave é a mesma do STORIE_URL
   try {
